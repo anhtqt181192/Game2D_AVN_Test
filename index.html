@@ -31,6 +31,9 @@ button:focus-visible{outline:3px solid #fff3c4;outline-offset:2px;border-radius:
 .h1{left:124px;top:301px;width:245px}.h2{left:364px;top:272px;width:203px}.h3{left:559px;top:268px;width:151px;animation-delay:-1.6s}
 .h2{animation-delay:-.8s}
 @keyframes bob{50%{transform:translateY(-5px)}}
+.shadow{height:34px;background:url(assets/ui/shadow.png) 0 0/100% 100% no-repeat;animation:shrink 2.8s ease-in-out infinite;pointer-events:none}
+.sh1{left:135px;top:522px;width:170px}.sh2{left:389px;top:492px;width:150px;animation-delay:-.8s}.sh3{left:553px;top:484px;width:150px;animation-delay:-1.6s}
+@keyframes shrink{50%{transform:scale(.88);opacity:.8}}
 .bubble{left:216px;top:176px;width:220px;min-height:84px;padding:12px 16px 26px;background:url(assets/ui2/bubble-float.png) 0 0/100% 100% no-repeat;color:#2d1d10;font-size:14.5px;font-weight:600;line-height:1.3;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
 .vuotai{left:810px;top:150px;width:456px}
 .go{position:absolute;left:26.5%;top:73%;width:47%;height:23%;border-radius:20px;animation:pulse 1.8s ease-in-out infinite}
@@ -67,6 +70,7 @@ button:focus-visible{outline:3px solid #fff3c4;outline-offset:2px;border-radius:
 <button class="s3 press" data-msg="Nhận một tướng miễn phí!"><img src="assets/ui/ev-mokhoa.png" alt="Mở khóa tướng miễn phí"></button>
 
 <!-- ===== Heroes ===== -->
+<div class="shadow sh1"></div><div class="shadow sh2"></div><div class="shadow sh3"></div>
 <div class="hero h1" data-i="1"><img src="assets/ui/hero-quanvu.png" alt="Quan Vũ"></div>
 <div class="hero h2" data-i="2"><img src="assets/ui/hero-trieuvan.png" alt="Triệu Vân"></div>
 <div class="hero h3" data-i="3"><img src="assets/ui/hero-khongminh.png" alt="Gia Cát Lượng"></div>

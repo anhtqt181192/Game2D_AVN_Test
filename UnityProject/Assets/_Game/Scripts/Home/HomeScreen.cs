@@ -165,9 +165,13 @@ namespace CuuCung.Home
         {
             var heroes = UIKit.Node("Heroes", stage);
             UIKit.Stretch(heroes);
-            AddHero(heroes, "QuanVu", "UI/hero-quanvu", 124, 301, 245, 1, 0f);
-            AddHero(heroes, "TrieuVan", "UI/hero-trieuvan", 364, 272, 203, 2, 0.8f);
-            AddHero(heroes, "KhongMinh", "UI/hero-khongminh", 559, 268, 151, 3, 1.6f);
+            // Bóng đổ dưới chân (vẽ trước để nằm sau cả 3 tướng)
+            var s1 = AddShadow(heroes, "Shadow_QuanVu", 135, 522, 170);
+            var s2 = AddShadow(heroes, "Shadow_TrieuVan", 389, 492, 150);
+            var s3 = AddShadow(heroes, "Shadow_KhongMinh", 553, 484, 150);
+            AddHero(heroes, "QuanVu", "UI/hero-quanvu", 124, 301, 245, 1, 0f, s1);
+            AddHero(heroes, "TrieuVan", "UI/hero-trieuvan", 364, 272, 203, 2, 0.8f, s2);
+            AddHero(heroes, "KhongMinh", "UI/hero-khongminh", 559, 268, 151, 3, 1.6f, s3);
 
             // Bóng thoại
             var frame = UIKit.Panel("Bubble", stage, Color.white);
@@ -180,7 +184,17 @@ namespace CuuCung.Home
             text.text = bubble.lines[0];
         }
 
-        static void AddHero(RectTransform parent, string name, string sprite, float x, float y, float w, int lineIndex, float phase)
+        static RectTransform AddShadow(RectTransform parent, string name, float x, float y, float w)
+        {
+            var img = UIKit.Panel(name, parent, Color.white);
+            img.sprite = GameAssets.GetSprite("UI/shadow");
+            UIKit.Place(img.rectTransform, x, y, w, 34);
+            img.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            img.rectTransform.anchoredPosition += new Vector2(w * 0.5f, -17f);
+            return img.rectTransform;
+        }
+
+        static void AddHero(RectTransform parent, string name, string sprite, float x, float y, float w, int lineIndex, float phase, RectTransform shadow)
         {
             var img = UIKit.Picture(name, parent, sprite, x, y, w);
             var btn = UIKit.MakeButton(img, pressEffect: false);
@@ -188,6 +202,7 @@ namespace CuuCung.Home
             Act(img, HomeActionKind.Hero, "", lineIndex);
             var bob = img.gameObject.AddComponent<Bobbing>();
             bob.phase = phase;
+            bob.shadow = shadow;
         }
 
         void BuildCampaign(RectTransform stage)
