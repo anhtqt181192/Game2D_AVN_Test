@@ -12,7 +12,7 @@ namespace CuuCung.Core
         static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
         static Font font;
 
-        public static Sprite GetSprite(string path)
+        public static Sprite GetSprite(string path, bool warn = true)
         {
             if (cache.TryGetValue(path, out var s) && s != null) return s;
 
@@ -22,7 +22,7 @@ namespace CuuCung.Core
                 var tex = Resources.Load<Texture2D>(path);
                 if (tex == null)
                 {
-                    Debug.LogWarning($"[GameAssets] Không tìm thấy ảnh Resources/{path}");
+                    if (warn) Debug.LogWarning($"[GameAssets] Không tìm thấy ảnh Resources/{path}");
                     return null;
                 }
                 s = UnityEngine.Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
