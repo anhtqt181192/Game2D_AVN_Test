@@ -14,6 +14,7 @@ Project Unity 2D (uGUI) của game chiến thuật 3x3 Tam Quốc. Hiện có m�
 ```
 Assets/_Game/
   Resources/UI, UI2, BG   ảnh cắt từ bảng thiết kế (tự import thành Sprite)
+  Art/Sheets              13 bảng asset gốc (sân đấu, bản đồ, spritesheet, VFX) cho các màn sau
   Resources/Fonts         Be Vietnam Pro (đủ dấu tiếng Việt, giấy phép OFL)
   Scenes/Home.unity       scene Trang chủ (Camera + GameObject HomeScreen)
   Scripts/Core            GameAssets (tải sprite/font), UIKit (dựng uGUI bằng code), PressScale

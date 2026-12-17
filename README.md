@@ -19,3 +19,4 @@ Mở `index.html` trực tiếp trên trình duyệt. Màn hình được dựng
 - `assets/bg/doanh-trai-main.jpg`: nền doanh trại đang dùng. `doanh-trai.svg/.png` là bản nền vẽ bằng code trước đó.
 - `assets/ui2/`: khung thoại, khung thông báo, ô nhập liệu, chữ bay (`ft-*`: Bạo Kích, Nộ, Khắc Chế, Hồi Máu, Né Tránh, Choáng) và icon trạng thái (`st-*`). Trang chủ đang dùng `bubble-float.png`; phần còn lại để dành cho màn chiến đấu.
 - Ảnh gốc có độ phân giải thấp nên khi có bản xuất chất lượng cao chỉ cần ghi đè file cùng tên.
+- `assets/sheets/`: 13 bảng asset gốc nền trong suốt (bản 2026-12-17). `assets/ui` và `assets/ui2` được cắt từ bảng 05 và 06, nền trang chủ lấy từ bảng 07. Các bảng còn lại (sân đấu 3x3, bản đồ chiến dịch, spritesheet Quan Vũ, VFX kỹ năng) để dành cho màn chiến đấu và bản đồ.

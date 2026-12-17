@@ -187,7 +187,7 @@ namespace CuuCung.Home
 
         void BuildBottomBar(RectTransform stage)
         {
-            var bar = UIKit.Picture("BottomBar", stage, "UI/bottombar", 0, 611, 1344);
+            var bar = UIKit.Picture("BottomBar", stage, "UI/bottombar", 0, 615, 1344);
             float h = bar.rectTransform.sizeDelta.y;
             (string name, float x, float w, string msg)[] tabs =
             {
