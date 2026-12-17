@@ -165,14 +165,14 @@ namespace CuuCung.Home
         {
             var heroes = UIKit.Node("Heroes", stage);
             UIKit.Stretch(heroes);
-            AddHero(heroes, "QuanVu", "UI/hero-quanvu", 96, 282, 300, 1, 0f);
-            AddHero(heroes, "TrieuVan", "UI/hero-trieuvan", 352, 296, 226, 2, 0.8f);
-            AddHero(heroes, "KhongMinh", "UI/hero-khongminh", 548, 284, 172, 3, 1.6f);
+            AddHero(heroes, "QuanVu", "UI/hero-quanvu", 124, 301, 245, 1, 0f);
+            AddHero(heroes, "TrieuVan", "UI/hero-trieuvan", 364, 272, 203, 2, 0.8f);
+            AddHero(heroes, "KhongMinh", "UI/hero-khongminh", 559, 268, 151, 3, 1.6f);
 
             // Bóng thoại
             var frame = UIKit.Panel("Bubble", stage, Color.white);
             frame.sprite = GameAssets.GetSprite("UI2/bubble-float");
-            UIKit.Place(frame.rectTransform, 236, 206, 220, 84);
+            UIKit.Place(frame.rectTransform, 216, 176, 220, 84);
             var text = UIKit.Label("Text", frame.transform, "", 15, UIKit.Hex("#2d1d10"), TextAnchor.UpperLeft);
             UIKit.Stretch(text.rectTransform, 16, 12, 16, 26);
             bubble = frame.gameObject.AddComponent<SpeechBubble>();
