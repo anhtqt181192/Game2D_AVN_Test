@@ -9,3 +9,9 @@ Mở `index.html` trực tiếp trên trình duyệt. Màn hình được dựng
 - Toàn bộ hình ảnh (doanh trại, tướng chibi, icon) vẽ bằng CSS/SVG, chưa dùng asset ngoài.
 - Tướng chibi sinh từ hàm `chibi()` trong script, đổi màu/mũ/vũ khí qua tham số.
 - Các nút hiện thông báo tạm thời; màn hình chức năng sẽ làm ở bước sau.
+
+## Asset
+
+- `assets/ui/`: asset trang chủ cắt từ bảng thiết kế (khung avatar, thanh tài nguyên, khung Vượt Ải, nút, thanh điều hướng dưới, icon sự kiện, 3 tướng chibi). Đã tách nền trắng thành trong suốt.
+- `assets/ui2/`: khung thoại, khung thông báo, ô nhập liệu, chữ bay (`ft-*`: Bạo Kích, Nộ, Khắc Chế, Hồi Máu, Né Tránh, Choáng) và icon trạng thái (`st-*`). Trang chủ đang dùng `bubble-float.png`; phần còn lại để dành cho màn chiến đấu.
+- Ảnh gốc có độ phân giải thấp nên khi có bản xuất chất lượng cao chỉ cần ghi đè file cùng tên.
