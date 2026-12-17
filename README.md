@@ -1,6 +1,9 @@
-# Cửu Cung Tam Quốc (HTML5)
+# Cửu Cung Tam Quốc
 
-Game chiến thuật 3x3 bối cảnh Tam Quốc, chạy trên web HTML5.
+Game chiến thuật 3x3 bối cảnh Tam Quốc.
+
+- Bản web HTML5: `index.html` (bên dưới).
+- Bản Unity: thư mục [`UnityProject/`](UnityProject/README.md), mở bằng Unity Hub.
 
 ## Trang chủ (bản thử)
 

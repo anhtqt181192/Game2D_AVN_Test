@@ -1,0 +1,231 @@
+using CuuCung.Core;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace CuuCung.Home
+{
+    /// <summary>
+    /// Màn hình Trang chủ. Khi chạy, nếu scene chưa có UI thì tự dựng từ asset trong Resources;
+    /// nếu đã có (dựng sẵn bằng menu Cửu Cung > Dựng UI Trang chủ vào Scene) thì chỉ nối sự kiện.
+    /// Toạ độ lấy đúng theo bản HTML5 (khung 1344x756).
+    /// </summary>
+    public class HomeScreen : MonoBehaviour
+    {
+        public const string CanvasName = "HomeCanvas";
+        public const string BattleSceneName = "Battle";
+
+        [SerializeField] ToastView toast;
+        [SerializeField] SpeechBubble bubble;
+
+        void Awake()
+        {
+            UIKit.EnsureEventSystem();
+            if (transform.Find(CanvasName) == null) Build();
+            if (toast == null) toast = GetComponentInChildren<ToastView>(true);
+            if (bubble == null) bubble = GetComponentInChildren<SpeechBubble>(true);
+            Wire();
+        }
+
+        void Wire()
+        {
+            foreach (var action in GetComponentsInChildren<HomeAction>(true))
+            {
+                var button = action.GetComponent<Button>();
+                if (button == null) continue;
+                var a = action;
+                button.onClick.AddListener(() => Handle(a));
+            }
+        }
+
+        void Handle(HomeAction a)
+        {
+            switch (a.kind)
+            {
+                case HomeActionKind.Hero:
+                    if (bubble != null) bubble.Show(a.index);
+                    break;
+                case HomeActionKind.Sortie:
+                    if (toast != null) toast.Show(a.message);
+                    if (Application.CanStreamedLevelBeLoaded(BattleSceneName))
+                        SceneManager.LoadScene(BattleSceneName);
+                    break;
+                default:
+                    if (toast != null) toast.Show(a.message);
+                    break;
+            }
+        }
+
+        static HomeAction Act(Component c, HomeActionKind kind, string message, int index = 0)
+        {
+            var a = c.gameObject.AddComponent<HomeAction>();
+            a.kind = kind;
+            a.message = message;
+            a.index = index;
+            return a;
+        }
+
+        static HomeAction Toast(Component c, string message) => Act(c, HomeActionKind.Toast, message);
+
+        /// <summary>Dựng toàn bộ UI Trang chủ. Gọi được cả lúc chạy lẫn trong Editor.</summary>
+        public void Build()
+        {
+            // ----- Canvas -----
+            var canvasRt = UIKit.Node(CanvasName, transform);
+            var canvas = canvasRt.gameObject.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvasRt.gameObject.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(UIKit.DesignWidth, UIKit.DesignHeight);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand; // luôn thấy trọn khung 16:9
+            canvasRt.gameObject.AddComponent<GraphicRaycaster>();
+
+            // Nền phủ kín mọi tỉ lệ màn hình
+            var bg = UIKit.Panel("Background", canvasRt, Color.white);
+            bg.sprite = GameAssets.GetSprite("BG/doanh-trai-main");
+            var bgRt = bg.rectTransform;
+            bgRt.anchorMin = bgRt.anchorMax = new Vector2(0.5f, 0.5f);
+            bgRt.sizeDelta = new Vector2(UIKit.DesignWidth, UIKit.DesignHeight);
+            var fitter = bg.gameObject.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fitter.aspectRatio = UIKit.DesignWidth / UIKit.DesignHeight;
+
+            // Khung thiết kế 1344x756 ở giữa màn hình
+            var stage = UIKit.Node("Stage", canvasRt);
+            stage.anchorMin = stage.anchorMax = new Vector2(0.5f, 0.5f);
+            stage.pivot = new Vector2(0.5f, 0.5f);
+            stage.sizeDelta = new Vector2(UIKit.DesignWidth, UIKit.DesignHeight);
+
+            BuildTopBar(stage);
+            BuildEvents(stage);
+            BuildHeroes(stage);
+            BuildCampaign(stage);
+            BuildBottomBar(stage);
+
+            var petals = UIKit.Node("Petals", stage);
+            UIKit.Stretch(petals);
+            petals.gameObject.AddComponent<PetalRain>();
+
+            toast = BuildToast(stage);
+        }
+
+        void BuildTopBar(RectTransform stage)
+        {
+            var bar = UIKit.Panel("TopBar", stage, UIKit.Hex("#6a3e21"));
+            UIKit.Place(bar.rectTransform, -1000, 0, UIKit.DesignWidth + 2000, 62); // tràn hai bên cho màn hình rộng
+            var shine = UIKit.Panel("Shine", bar.transform, UIKit.Hex("#c08a43"));
+            UIKit.Stretch(shine.rectTransform, 0, 0, 0, 59);
+            var edge = UIKit.Panel("Edge", bar.transform, UIKit.Hex("#3a1f0f"));
+            UIKit.Stretch(edge.rectTransform, 0, 58, 0, -4);
+
+            UIKit.Picture("Lord", stage, "UI/lord", 8, 2, 400);
+            UIKit.Picture("Gold", stage, "UI/res-gold", 500, 10, 170);
+
+            var ingot = UIKit.Picture("Ingot", stage, "UI/res-ingot", 680, 9, 252);
+            var ingotPlus = UIKit.HitArea("Plus", ingot.transform, 252 - 42, 0, 38, ingot.rectTransform.sizeDelta.y);
+            Toast(ingotPlus, "Nạp Kim Nguyên Bảo sẽ mở ở bản sau");
+
+            var food = UIKit.Picture("Food", stage, "UI/res-food", 944, 10, 262);
+            var foodPlus = UIKit.HitArea("Plus", food.transform, 262 - 42, 0, 38, food.rectTransform.sizeDelta.y);
+            Toast(foodPlus, "Mua Lương Thảo sẽ mở ở bản sau");
+
+            Toast(UIKit.MakeButton(UIKit.Picture("Settings", stage, "UI/gear", 1224, 10, 42)), "Cài đặt");
+            Toast(UIKit.MakeButton(UIKit.Picture("Mail", stage, "UI/mail", 1276, 13, 50)), "Hộp thư trống");
+        }
+
+        void BuildEvents(RectTransform stage)
+        {
+            Toast(UIKit.MakeButton(UIKit.Picture("Ev_PhucLoi", stage, "UI/ev-phucloi", 14, 146, 92)), "Nhận quà Phúc Lợi hằng ngày!");
+            Toast(UIKit.MakeButton(UIKit.Picture("Ev_NhiemVu", stage, "UI/ev-nhiemvu", 112, 146, 96)), "Nhiệm vụ hằng ngày: 3/8");
+            Toast(UIKit.MakeButton(UIKit.Picture("Ev_MoKhoa", stage, "UI/ev-mokhoa", 2, 250, 150)), "Nhận một tướng miễn phí!");
+        }
+
+        void BuildHeroes(RectTransform stage)
+        {
+            var heroes = UIKit.Node("Heroes", stage);
+            UIKit.Stretch(heroes);
+            AddHero(heroes, "QuanVu", "UI/hero-quanvu", 96, 282, 300, 1, 0f);
+            AddHero(heroes, "TrieuVan", "UI/hero-trieuvan", 352, 296, 226, 2, 0.8f);
+            AddHero(heroes, "KhongMinh", "UI/hero-khongminh", 548, 284, 172, 3, 1.6f);
+
+            // Bóng thoại
+            var frame = UIKit.Panel("Bubble", stage, Color.white);
+            frame.sprite = GameAssets.GetSprite("UI2/bubble-float");
+            UIKit.Place(frame.rectTransform, 236, 206, 220, 84);
+            var text = UIKit.Label("Text", frame.transform, "", 15, UIKit.Hex("#2d1d10"), TextAnchor.UpperLeft);
+            UIKit.Stretch(text.rectTransform, 16, 12, 16, 26);
+            bubble = frame.gameObject.AddComponent<SpeechBubble>();
+            bubble.label = text;
+            text.text = bubble.lines[0];
+        }
+
+        static void AddHero(RectTransform parent, string name, string sprite, float x, float y, float w, int lineIndex, float phase)
+        {
+            var img = UIKit.Picture(name, parent, sprite, x, y, w);
+            var btn = UIKit.MakeButton(img, pressEffect: false);
+            btn.transition = Selectable.Transition.None;
+            Act(img, HomeActionKind.Hero, "", lineIndex);
+            var bob = img.gameObject.AddComponent<Bobbing>();
+            bob.phase = phase;
+        }
+
+        void BuildCampaign(RectTransform stage)
+        {
+            var vuotai = UIKit.Picture("VuotAi", stage, "UI/vuotai", 810, 150, 456);
+            var size = vuotai.rectTransform.sizeDelta;
+
+            var glow = UIKit.Panel("SortieGlow", vuotai.transform, Color.clear);
+            UIKit.Place(glow.rectTransform, size.x * 0.2f, size.y * 0.66f, size.x * 0.6f, size.y * 0.37f);
+            glow.gameObject.AddComponent<PulseGlow>();
+
+            var go = UIKit.HitArea("Sortie", vuotai.transform, size.x * 0.265f, size.y * 0.73f, size.x * 0.47f, size.y * 0.23f);
+            Act(go, HomeActionKind.Sortie, "Xuất chinh! Vào trận Ải 4-5: Hổ Lao Quan");
+
+            Toast(UIKit.MakeButton(UIKit.Picture("DienVoTruong", stage, "UI/btn-dienvo", 796, 478, 226)), "Diễn Võ Trường: đấu với đội hình người chơi khác");
+            Toast(UIKit.MakeButton(UIKit.Picture("PhuBanBinhPhap", stage, "UI/btn-phuban", 1036, 478, 236)), "Phụ Bản Binh Pháp: thu thập sách binh pháp");
+        }
+
+        void BuildBottomBar(RectTransform stage)
+        {
+            var bar = UIKit.Picture("BottomBar", stage, "UI/bottombar", 0, 611, 1344);
+            float h = bar.rectTransform.sizeDelta.y;
+            (string name, float x, float w, string msg)[] tabs =
+            {
+                ("Tab_Tuong", 140, 182, "Danh sách tướng"),
+                ("Tab_BinhChung", 352, 186, "Binh chủng: Bộ, Kỵ, Cung, Thương, Mưu"),
+                ("Tab_NangCap", 578, 186, "Nâng cấp trang bị, quân và chỉ số"),
+                ("Tab_ChieuMo", 798, 187, "Chiêu mộ 10 lần: mở khóa tướng mới"),
+                ("Tab_TuiDo", 1018, 186, "Túi đồ: 46/200"),
+            };
+            foreach (var t in tabs)
+                Toast(UIKit.HitArea(t.name, bar.transform, t.x, h - 140, t.w, 140), t.msg);
+        }
+
+        static ToastView BuildToast(RectTransform stage)
+        {
+            var panel = UIKit.Panel("Toast", stage, new Color(0.17f, 0.086f, 0.03f, 0.92f));
+            var rt = panel.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0, -96);
+            var outline = panel.gameObject.AddComponent<Outline>();
+            outline.effectColor = UIKit.Hex("#d9a653");
+            outline.effectDistance = new Vector2(2, -2);
+
+            var layout = panel.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(26, 26, 12, 12);
+            layout.childControlWidth = layout.childControlHeight = true;
+            var fit = panel.gameObject.AddComponent<ContentSizeFitter>();
+            fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var label = UIKit.Label("Text", panel.transform, "", 17, UIKit.Hex("#fbecd0"));
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            label.fontStyle = FontStyle.Bold;
+
+            panel.gameObject.AddComponent<CanvasGroup>();
+            var view = panel.gameObject.AddComponent<ToastView>();
+            view.label = label;
+            return view;
+        }
+    }
+}
