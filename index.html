@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cửu Cung Tam Quốc - Trang chủ</title>
+<meta name="claude:search" content="Màn hình trang chủ thử nghiệm của game chiến thuật Tam Quốc 3x3 trên HTML5. Thanh tài nguyên, doanh trại có ba tướng chibi đứng trên sàn gỗ, khung cuộn Vượt Ải với nút Xuất Chinh và thanh menu dưới gồm Tướng, Binh Chủng, Nâng Cấp, Chiêu Mộ, Túi Đồ. Giao diện game mobile phong cách cổ trang viền gỗ và vàng.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--wood:#6b3f22;--wood2:#8a5530;--wood3:#a86f3e;--gold:#f3c862;--gold2:#c98d2c;--cream:#fbecd0;--red:#a8302a;--ink:#3b2412}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#1d120a;overflow:hidden}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--cream);-webkit-tap-highlight-color:transparent;user-select:none}
+#fit{position:fixed;inset:0;display:grid;place-items:center}
+#stage{position:absolute;left:50%;top:50%;width:1344px;height:756px;transform-origin:0 0;overflow:hidden;background:#e9cf9e}
+#stage>*{position:absolute}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:3px solid #fff3c4;outline-offset:3px;border-radius:12px}
+.t{text-shadow:0 2px 0 #3a1d0c,0 0 6px rgba(0,0,0,.45)}
+.bg{inset:0;width:100%;height:100%}
+
+/* top bar */
+.topbar{left:0;top:0;width:1344px;height:70px;background:linear-gradient(#7a4a28,#5a321a);border-bottom:4px solid #3a1f0f;box-shadow:0 4px 0 #c08a43 inset,0 6px 14px rgba(0,0,0,.35)}
+.topbar::after{content:"";position:absolute;inset:6px 0 auto;height:2px;background:linear-gradient(90deg,transparent,#d9a653 20%,#d9a653 80%,transparent);opacity:.5}
+.lord{left:14px;top:6px;width:440px;height:118px}
+.lord .plate{position:absolute;left:62px;top:16px;width:370px;height:96px;background:linear-gradient(#6d4022,#4c2914);border:3px solid #c49045;border-radius:0 18px 18px 0;clip-path:polygon(0 0,100% 0,92% 100%,0 100%)}
+.avatar{position:absolute;left:0;top:0;width:118px;height:118px;border-radius:50%;background:radial-gradient(#3e7b4b,#1f4a2a);border:5px solid #d8a548;box-shadow:0 0 0 3px #5a3417,0 4px 10px rgba(0,0,0,.5);overflow:hidden;z-index:2}
+.avatar svg{width:100%;height:100%}
+.lv{position:absolute;left:128px;top:22px;font-size:19px;font-weight:800;display:flex;gap:12px;align-items:center}
+.vip{font-size:14px;padding:1px 10px;border-radius:8px;background:linear-gradient(#e2553c,#a72c1f);border:2px solid #f0b257;color:#ffe9b0}
+.exp{position:absolute;left:128px;top:54px;width:250px;height:12px;border-radius:6px;background:#2a170b;border:2px solid #b07c3a;overflow:hidden}
+.exp i{display:block;width:38%;height:100%;background:linear-gradient(#fde58a,#e0a326)}
+.power{position:absolute;left:118px;top:76px;width:290px;height:30px;background:linear-gradient(90deg,#b5332a,#7f1d17 80%,transparent);font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px;padding-left:18px;color:#ffe7b6}
+.res{top:12px;height:40px;display:flex;align-items:center;gap:6px;padding:0 10px 0 4px;border-radius:20px;background:rgba(40,20,8,.75);border:2px solid #9b6a35;font-size:13px;font-weight:700;color:#f6e3bd}
+.res span{white-space:nowrap}
+.res svg{width:34px;height:34px;margin-left:-6px}
+.plus{width:32px;height:32px;border-radius:7px;background:linear-gradient(#5dba57,#2b7a2c);border:2px solid #cde9a2;display:grid;place-items:center;font-size:24px;font-weight:900;line-height:1;color:#fff;margin-right:-6px}
+.r-gold{left:500px;width:165px}.r-ingot{left:678px;width:256px}.r-food{left:946px;width:268px}
+.ico{top:12px;width:44px;height:44px}
+.ico svg{width:100%;height:100%}
+.gear{left:1224px}.mail{left:1278px}
+
+/* side buttons */
+.side{width:92px;text-align:center;font-size:14px;font-weight:800;line-height:1.15}
+.side .pic{display:block;width:62px;height:62px;margin:0 auto 4px;border-radius:50%;background:radial-gradient(#fff4d6,#e9c587);border:3px solid #a8743a;box-shadow:0 3px 6px rgba(0,0,0,.35);position:relative}
+.side .pic svg{width:100%;height:100%}
+.dot{position:absolute;right:-2px;top:-2px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a7a,#d8231b);border:2px solid #fff}
+.s1{left:22px;top:160px}.s2{left:116px;top:160px}.s3{left:8px;top:268px;width:140px}
+.s3 .pic{border-radius:12px;width:70px;height:62px}
+
+/* heroes */
+.hero{width:220px;height:264px;transform-origin:50% 95%;animation:bob 2.8s ease-in-out infinite}
+.hero svg{width:100%;height:100%;overflow:visible}
+.h1{left:130px;top:292px}.h2{left:340px;top:304px;animation-delay:-.9s}.h3{left:510px;top:290px;animation-delay:-1.8s}
+@keyframes bob{50%{transform:translateY(-5px) scale(1.01,.99)}}
+.glow{animation:glow 2s ease-in-out infinite}
+@keyframes glow{50%{opacity:.35}}
+.bubble{left:252px;top:228px;width:186px;padding:9px 12px;background:#fffaf0;color:#2d1d10;border:2px solid #6a4426;border-radius:12px;font-size:14.5px;font-weight:700;line-height:1.3;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.bubble::after{content:"";position:absolute;left:34px;bottom:-12px;border:10px solid transparent;border-top-color:#6a4426;border-bottom:0}
+.bubble::before{content:"";position:absolute;left:36px;bottom:-8px;border:8px solid transparent;border-top-color:#fffaf0;border-bottom:0;z-index:1}
+
+/* Vượt ải scroll */
+.scroll{left:796px;top:174px;width:464px;height:278px}
+.roll{position:absolute;top:0;width:40px;height:278px;border-radius:12px;background:linear-gradient(90deg,#5a2412,#a8482a 40%,#c96a3c 55%,#6b2a15);border:2px solid #3b170b;box-shadow:0 4px 8px rgba(0,0,0,.4)}
+.roll::before,.roll::after{content:"";position:absolute;left:-5px;width:46px;height:20px;border-radius:6px;background:linear-gradient(#f3cc6d,#a5701f);border:2px solid #5b3a10}
+.roll::before{top:-8px}.roll::after{bottom:-8px}
+.roll.l{left:0}.roll.r{right:0}
+.paper{position:absolute;left:34px;right:34px;top:26px;bottom:26px;background:radial-gradient(ellipse at 50% 40%,#b5432c,#8a2a1b 70%,#6d1f13);border:3px solid #e1ac57;box-shadow:inset 0 0 0 3px #6b2414,inset 0 0 30px rgba(0,0,0,.45);text-align:center;padding-top:4px}
+.paper h2{margin:0;padding-top:6px;font-size:46px;line-height:1.3;font-weight:900;background:linear-gradient(#fff6d0,#f3c862 55%,#d08b28);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #4a160b)}
+.paper p{margin:0;font-size:17px;font-weight:800;color:#ffe9be}
+.stars{display:flex;justify-content:center;gap:12px;margin-top:10px}
+.stars svg{width:42px;height:42px;filter:drop-shadow(0 2px 0 #5a2a0c)}
+.go{position:absolute;left:120px;top:206px;width:224px;height:56px;border-radius:14px;background:linear-gradient(#ffd77a,#f0a53a 50%,#d67d1c);border:3px solid #fff0b8;box-shadow:0 0 0 3px #7a3f10,0 0 22px #ffcf6a,0 5px 0 #6b3510;font-size:23px;font-weight:900;color:#fff8e2;text-shadow:0 2px 0 #8c4610;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 3px #7a3f10,0 0 36px #ffe08a,0 5px 0 #6b3510}}
+.go:active{transform:translateY(3px)}
+
+/* big buttons */
+.big{top:482px;width:216px;height:92px;border-radius:14px;background:linear-gradient(#a9713f,#7d4a26);border:3px solid #d9a653;box-shadow:0 0 0 3px #4b2812,0 6px 0 #3f200c;display:flex;align-items:center;justify-content:center;gap:10px;font-size:23px;font-weight:900;line-height:1.15;color:#fff1cf}
+.big svg{width:62px;height:62px}
+.b1{left:800px}.b2{left:1038px}
+.big:active,.tab:active{transform:translateY(3px)}
+
+/* bottom bar */
+.bottom{left:0;top:686px;width:1344px;height:70px;background:linear-gradient(#6e4122,#4a2813);border-top:4px solid #c08a43}
+.tab{top:618px;width:186px;height:138px}
+.tab .plaque{position:absolute;left:0;right:0;bottom:0;height:62px;background:linear-gradient(#b07a44,#7e4b26);border:3px solid #e0b061;border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 0 0 3px #4a2712;display:grid;place-items:center;font-size:21px;font-weight:900;color:#fff2d2}
+.tab .pic{position:absolute;left:50%;top:0;width:110px;height:96px;transform:translateX(-50%);filter:drop-shadow(0 5px 4px rgba(0,0,0,.45))}
+.tab .pic svg{width:100%;height:100%}
+.tg{left:166px}.tb{left:372px}.tn{left:580px}.tc{left:784px}.tt{left:990px}
+.tag{position:absolute;z-index:3;font-size:13px;font-weight:900;padding:3px 9px;border-radius:7px;background:linear-gradient(#e2553c,#a72c1f);border:2px solid #f6c56a;color:#fff;line-height:1.1;text-align:center;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.tn .tag{right:16px;top:-6px}
+.tc .tag{right:-26px;top:-12px;font-size:12px}
+.tg .dot{right:44px;top:0}
+.corner{width:150px;height:70px;top:686px}
+
+/* toast */
+#toast{left:50%;top:96px;transform:translateX(-50%) translateY(-20px);padding:12px 26px;border-radius:12px;background:rgba(43,22,8,.92);border:2px solid #d9a653;font-weight:800;font-size:17px;opacity:0;transition:.25s;pointer-events:none;z-index:50;white-space:nowrap}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.petal{width:12px;height:8px;border-radius:60% 0;background:#e0622e;opacity:.85;animation:fall linear infinite;pointer-events:none}
+@keyframes fall{from{transform:translate(0,-40px) rotate(0)}to{transform:translate(-260px,820px) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#rotate{display:none}
+@media (orientation:portrait) and (max-width:700px){#rotate{display:block;position:fixed;left:0;right:0;bottom:24px;text-align:center;color:#e9c587;font-weight:700;font-size:15px}}
+</style>
+</head>
+<body>
+<div id="fit">
+<div id="stage">
+
+<!-- ===== Background: camp, palace, courtyard, wooden platform ===== -->
+<svg class="bg" viewBox="0 0 1344 756" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a77a"/><stop offset=".35" stop-color="#f2c993"/><stop offset=".6" stop-color="#f8e2b8"/></linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdbb98"/><stop offset="1" stop-color="#b39d79"/></linearGradient>
+    <linearGradient id="deck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b57d4b"/><stop offset="1" stop-color="#8e5a32"/></linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6470"/><stop offset="1" stop-color="#363b44"/></linearGradient>
+    <radialGradient id="sun" cx=".55" cy=".25" r=".5"><stop offset="0" stop-color="#fff3cf" stop-opacity=".9"/><stop offset="1" stop-color="#fff3cf" stop-opacity="0"/></radialGradient>
+    <pattern id="tiles" width="90" height="34" patternUnits="userSpaceOnUse"><path d="M0 33.5H90M45 0V34" stroke="#a48d68" stroke-width="1.5" opacity=".55"/></pattern>
+    <pattern id="planks" width="400" height="22" patternUnits="userSpaceOnUse"><path d="M0 21.5H400M130 0V22M310 0V22" stroke="#6d4225" stroke-width="1.6" opacity=".55"/></pattern>
+  </defs>
+  <rect width="1344" height="756" fill="url(#sky)"/>
+  <rect width="1344" height="420" fill="url(#sun)"/>
+  <g fill="#fff1d6" opacity=".7"><ellipse cx="420" cy="110" rx="120" ry="16"/><ellipse cx="660" cy="150" rx="90" ry="12"/><ellipse cx="1130" cy="90" rx="110" ry="14"/></g>
+  <!-- mountains -->
+  <path d="M0 300 L90 220 170 260 260 190 360 250 440 210 540 260 640 200 760 250 880 205 980 250 1100 190 1220 240 1344 200 V360 H0Z" fill="#bfa282" opacity=".7"/>
+  <path d="M0 330 L120 270 230 310 340 280 470 320 600 270 720 310 860 270 990 315 1120 270 1250 300 1344 280 V380 H0Z" fill="#a98f72" opacity=".55"/>
+  <!-- distant city wall -->
+  <rect x="440" y="292" width="460" height="66" fill="#d8c19a"/><rect x="440" y="282" width="460" height="12" fill="#b9a079"/>
+  <g fill="#b9a079"><rect x="450" y="272" width="16" height="12"/><rect x="490" y="272" width="16" height="12"/><rect x="530" y="272" width="16" height="12"/><rect x="570" y="272" width="16" height="12"/><rect x="610" y="272" width="16" height="12"/><rect x="650" y="272" width="16" height="12"/><rect x="690" y="272" width="16" height="12"/><rect x="730" y="272" width="16" height="12"/><rect x="770" y="272" width="16" height="12"/><rect x="810" y="272" width="16" height="12"/><rect x="850" y="272" width="16" height="12"/></g>
+  <!-- gate tower -->
+  <rect x="600" y="262" width="96" height="40" fill="#a33a26"/><path d="M584 266 Q648 238 712 266 L700 252 Q648 228 596 252Z" fill="url(#roof)"/>
+  <!-- right palace silhouette -->
+  <g opacity=".95"><rect x="910" y="182" width="250" height="40" fill="#9c3a25"/><path d="M870 188 Q1035 150 1200 188 L1180 168 Q1035 128 890 168Z" fill="url(#roof)"/><path d="M930 140 Q1035 112 1140 140 L1128 126 Q1035 98 942 126Z" fill="url(#roof)"/></g>
+  <!-- main palace -->
+  <rect x="236" y="246" width="296" height="120" fill="#e8d6b2"/>
+  <g fill="#9b2f22"><rect x="254" y="254" width="12" height="112"/><rect x="314" y="254" width="12" height="112"/><rect x="444" y="254" width="12" height="112"/><rect x="504" y="254" width="12" height="112"/></g>
+  <rect x="346" y="290" width="78" height="76" fill="#7b2a1a"/><path d="M346 290 h78 v6 h-78z" fill="#c9963e"/>
+  <path d="M196 254 Q384 210 572 254 L556 232 Q384 188 212 232Z" fill="url(#roof)"/>
+  <rect x="272" y="160" width="226" height="74" fill="#e3cfa8"/>
+  <g fill="#9b2f22"><rect x="286" y="166" width="10" height="66"/><rect x="474" y="166" width="10" height="66"/></g>
+  <rect x="348" y="180" width="76" height="22" rx="3" fill="#3a2515" stroke="#c9963e" stroke-width="2"/>
+  <path d="M232 166 Q384 128 536 166 L520 146 Q384 106 248 146Z" fill="url(#roof)"/>
+  <path d="M232 166 l-14 -10 M536 166 l14 -10 M196 254 l-16 -10 M572 254 l16 -10" stroke="#363b44" stroke-width="6" stroke-linecap="round"/>
+  <!-- banners -->
+  <g><line x1="552" y1="170" x2="552" y2="330" stroke="#5a3a1e" stroke-width="4"/><path d="M554 196 h44 v52 l-22 -10 -22 10z" fill="#c74a2a"/><circle cx="576" cy="216" r="9" fill="none" stroke="#f3c862" stroke-width="3"/></g>
+  <g><line x1="168" y1="140" x2="168" y2="290" stroke="#5a3a1e" stroke-width="4"/><path d="M170 150 h38 v64 l-19 -10 -19 10z" fill="#c74a2a"/></g>
+  <g><line x1="744" y1="262" x2="744" y2="340" stroke="#5a3a1e" stroke-width="3"/><path d="M746 270 h28 v34 l-14 -6 -14 6z" fill="#c74a2a"/></g>
+  <!-- left pavilion (recruit tent) -->
+  <path d="M-10 280 Q80 250 170 280 L160 262 Q80 232 0 262Z" fill="url(#roof)"/>
+  <rect x="0" y="280" width="160" height="150" fill="#7d2a1d"/><path d="M0 286 Q40 340 10 420 M160 286 Q120 340 150 420" stroke="#b8402c" stroke-width="18" fill="none"/>
+  <rect x="20" y="400" width="110" height="36" fill="#6b3f22"/>
+  <!-- tents right -->
+  <g fill="#f2ead8" stroke="#bfae8d" stroke-width="2"><path d="M1240 300 L1310 360 1180 360Z"/><path d="M1290 300 L1360 380 1230 380Z"/><path d="M740 316 L790 360 690 360Z"/><path d="M786 320 L830 362 740 362Z"/></g>
+  <!-- courtyard -->
+  <path d="M0 360 H1344 V756 H0Z" fill="url(#ground)"/>
+  <path d="M0 360 H1344 V756 H0Z" fill="url(#tiles)"/>
+  <!-- fence right -->
+  <g stroke="#7a5233" stroke-width="5"><line x1="1290" y1="400" x2="1290" y2="470"/><line x1="1316" y1="396" x2="1316" y2="466"/><line x1="1342" y1="392" x2="1342" y2="462"/><line x1="1280" y1="420" x2="1344" y2="410"/><line x1="1280" y1="448" x2="1344" y2="438"/></g>
+  <g stroke="#7a5233" stroke-width="4"><line x1="690" y1="340" x2="690" y2="390"/><line x1="706" y1="338" x2="706" y2="388"/><line x1="722" y1="336" x2="722" y2="386"/><line x1="738" y1="334" x2="738" y2="384"/></g>
+  <!-- wooden platform -->
+  <path d="M40 470 L130 412 H760 L800 470 V580 L40 600Z" fill="#6b3f22"/>
+  <path d="M40 470 L130 412 H760 L800 470 L780 556 L20 576Z" fill="url(#deck)"/>
+  <path d="M40 470 L130 412 H760 L800 470 L780 556 L20 576Z" fill="url(#planks)"/>
+  <ellipse cx="410" cy="492" rx="150" ry="34" fill="none" stroke="#7a4b2a" stroke-width="3" opacity=".6"/>
+  <path d="M20 576 L780 556 V600 L20 624Z" fill="#5a331b"/>
+  <!-- railing back -->
+  <g stroke="#7a4426" stroke-width="7" stroke-linecap="round"><line x1="130" y1="412" x2="130" y2="372"/><line x1="760" y1="412" x2="760" y2="372"/><line x1="490" y1="412" x2="490" y2="380"/></g>
+  <path d="M130 384 L490 392 M490 392 H760" stroke="#8c5430" stroke-width="7"/>
+  <!-- stairs -->
+  <g><path d="M520 580 H720 L760 676 H480Z" fill="#8e5a32"/><path d="M510 604 H730 M500 628 H740 M490 652 H750" stroke="#5a331b" stroke-width="5"/><path d="M520 580 L480 676 M720 580 L760 676" stroke="#6b3f22" stroke-width="10"/></g>
+  <!-- railing front -->
+  <g stroke="#5a2e15" stroke-width="10" stroke-linecap="round"><line x1="30" y1="574" x2="30" y2="510"/><line x1="140" y1="572" x2="140" y2="508"/><line x1="250" y1="570" x2="250" y2="506"/><line x1="360" y1="567" x2="360" y2="503"/><line x1="470" y1="564" x2="470" y2="502"/><line x1="790" y1="555" x2="790" y2="490"/><line x1="800" y1="470" x2="800" y2="430"/></g>
+  <path d="M0 518 L500 508 M0 548 L500 538 M790 494 L800 440" stroke="#7a4426" stroke-width="9"/>
+  <!-- weapon rack / crates -->
+  <g transform="translate(1196 582)"><rect width="140" height="104" fill="#9a6838" stroke="#5a331b" stroke-width="5"/><path d="M0 0 L140 104 M140 0 L0 104" stroke="#5a331b" stroke-width="6"/></g>
+  <!-- autumn trees -->
+  <g fill="#d2602b"><circle cx="1240" cy="96" r="44"/><circle cx="1300" cy="80" r="50"/><circle cx="1180" cy="120" r="30"/><circle cx="1330" cy="140" r="40"/></g>
+  <g fill="#e98a3a" opacity=".9"><circle cx="1214" cy="84" r="24"/><circle cx="1282" cy="120" r="26"/><circle cx="1320" cy="60" r="22"/></g>
+  <path d="M1344 180 Q1290 150 1220 140" stroke="#5a331b" stroke-width="7" fill="none"/>
+  <g fill="#c9572a"><circle cx="20" cy="200" r="38"/><circle cx="60" cy="240" r="30"/><circle cx="0" cy="260" r="34"/></g>
+  <g fill="#d2602b"><circle cx="40" cy="640" r="42"/><circle cx="96" cy="680" r="36"/><circle cx="10" cy="700" r="40"/></g>
+  <g fill="#e98a3a"><circle cx="70" cy="630" r="18"/><circle cx="30" cy="680" r="16"/></g>
+</svg>
+
+<!-- ===== Top bar ===== -->
+<div class="topbar"></div>
+<div class="lord">
+  <div class="plate"></div>
+  <div class="avatar" id="avatar"></div>
+  <div class="lv t">Chủ Công (Level 28) <span class="vip">VIP 3</span></div>
+  <div class="exp" role="progressbar" aria-label="Kinh nghiệm" aria-valuenow="38" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  <div class="power t">
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l11 11M21 3L10 14M5 17l2 2M17 19l2-2M4 20l4-4M20 20l-4-4" stroke="#ffe7b6" stroke-width="2.5" stroke-linecap="round"/></svg>
+    LỰC CHIẾN: <span id="power">158.400</span>
+  </div>
+</div>
+
+<div class="res r-gold"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="#f1c24b" stroke="#9c6a14" stroke-width="3"/><rect x="15" y="15" width="10" height="10" fill="none" stroke="#9c6a14" stroke-width="3"/></svg><span>VÀNG: <b id="gold">258.400</b></span></div>
+<div class="res r-ingot"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 22 Q8 32 20 32 Q32 32 35 22 Q28 25 20 25 Q12 25 5 22Z" fill="#9ae07a" stroke="#2f7a2c" stroke-width="2"/><ellipse cx="20" cy="20" rx="9" ry="7" fill="#c7f3a6" stroke="#2f7a2c" stroke-width="2"/></svg><span>KIM NGUYÊN BẢO: <b id="ingot">4.850</b></span><button class="plus" data-msg="Nạp Kim Nguyên Bảo sẽ mở ở bản sau" aria-label="Thêm Kim Nguyên Bảo">+</button></div>
+<div class="res r-food"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 34 L16 10 M16 34 L20 8 M24 34 L24 9 M30 34 L28 10" stroke="#c99a3a" stroke-width="4" stroke-linecap="round"/><rect x="9" y="22" width="24" height="6" rx="2" fill="#8a5a24"/></svg><span>LƯƠNG THẢO: <b>1.200/1.200</b></span><button class="plus" data-msg="Mua Lương Thảo sẽ mở ở bản sau" aria-label="Thêm Lương Thảo">+</button></div>
+<button class="ico gear" data-msg="Cài đặt" aria-label="Cài đặt"><svg viewBox="0 0 44 44"><path d="M22 6l3 5 6-1 1 6 5 3-3 5 3 5-5 3-1 6-6-1-3 5-3-5-6 1-1-6-5-3 3-5-3-5 5-3 1-6 6 1z" fill="#d8c3a0" stroke="#5a3a1e" stroke-width="2"/><circle cx="22" cy="22" r="6" fill="#6b4426"/></svg></button>
+<button class="ico mail" data-msg="Hộp thư trống" aria-label="Thư"><svg viewBox="0 0 44 44"><rect x="5" y="10" width="34" height="24" rx="3" fill="#f4ead6" stroke="#6b4426" stroke-width="2"/><path d="M6 12l16 12 16-12" fill="none" stroke="#6b4426" stroke-width="2"/></svg></button>
+
+<!-- ===== Left side buttons ===== -->
+<button class="side s1 t" data-msg="Nhận quà Phúc Lợi hằng ngày!"><span class="pic"><svg viewBox="0 0 62 62"><rect x="15" y="26" width="32" height="24" fill="#d8402c" stroke="#7a1d12" stroke-width="2"/><rect x="12" y="20" width="38" height="9" fill="#e8553c" stroke="#7a1d12" stroke-width="2"/><rect x="28" y="20" width="6" height="30" fill="#f3c862"/><path d="M31 20 C22 8 14 16 31 20 C48 16 40 8 31 20" fill="none" stroke="#f3c862" stroke-width="3"/></svg><i class="dot"></i></span>PHÚC LỢI</button>
+<button class="side s2 t" data-msg="Nhiệm vụ hằng ngày: 3/8"><span class="pic"><svg viewBox="0 0 62 62"><rect x="17" y="14" width="28" height="34" fill="#f6e6c0" stroke="#7a5233" stroke-width="2"/><rect x="13" y="11" width="36" height="6" rx="3" fill="#a86f3e"/><rect x="13" y="46" width="36" height="6" rx="3" fill="#a86f3e"/><path d="M22 24h18M22 30h18M22 36h12" stroke="#7a5233" stroke-width="2"/></svg><i class="dot"></i></span>NHIỆM VỤ</button>
+<button class="side s3 t" data-msg="Nhận một tướng miễn phí!"><span class="pic"><svg viewBox="0 0 70 62"><rect x="10" y="10" width="28" height="42" rx="3" fill="#e8b84a" stroke="#7a4a12" stroke-width="2" transform="rotate(-12 24 31)"/><rect x="30" y="8" width="28" height="42" rx="3" fill="#f3c862" stroke="#7a4a12" stroke-width="2" transform="rotate(10 44 29)"/><circle cx="45" cy="24" r="7" fill="#c74a2a"/><path d="M39 38 h12" stroke="#7a4a12" stroke-width="3"/></svg><i class="dot"></i></span>MỞ KHÓA TƯỚNG MIỄN PHÍ</button>
+
+<!-- ===== Heroes ===== -->
+<div class="hero h1" id="h1" role="img" aria-label="Quan Vũ"></div>
+<div class="hero h2" id="h2" role="img" aria-label="Triệu Vân"></div>
+<div class="hero h3" id="h3" role="img" aria-label="Gia Cát Lượng"></div>
+<div class="bubble" id="bubble" aria-live="polite">Chủ công, quân mã đã sẵn sàng xuất chinh!</div>
+
+<!-- ===== Vượt ải ===== -->
+<div class="scroll">
+  <i class="roll l"></i><i class="roll r"></i>
+  <div class="paper">
+    <h2>VƯỢT ẢI</h2>
+    <p>ẢI 4-5: ĐẠI CHIẾN HỔ LAO QUAN</p>
+    <div class="stars" aria-label="3 sao">
+      <svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd34d" stroke="#a86412" stroke-width="2"/></svg>
+      <svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd34d" stroke="#a86412" stroke-width="2"/></svg>
+      <svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd34d" stroke="#a86412" stroke-width="2"/></svg>
+    </div>
+  </div>
+  <button class="go" id="go">XUẤT CHINH</button>
+</div>
+
+<button class="big b1 t" data-msg="Diễn Võ Trường: đấu với đội hình người chơi khác"><svg viewBox="0 0 62 62" aria-hidden="true"><path d="M10 10 L44 44 M52 10 L18 44" stroke="#dfe6ee" stroke-width="6" stroke-linecap="round"/><path d="M10 10 L44 44 M52 10 L18 44" stroke="#8b96a3" stroke-width="2"/><path d="M38 50 l12 -12 M24 50 l-12 -12" stroke="#8a5530" stroke-width="7" stroke-linecap="round"/></svg><span>DIỄN VÕ<br>TRƯỜNG</span></button>
+<button class="big b2 t" data-msg="Phụ Bản Binh Pháp: thu thập sách binh pháp"><span>PHỤ BẢN<br>BINH PHÁP</span></button>
+
+<!-- ===== Bottom bar ===== -->
+<div class="bottom"></div>
+<button class="tab tg" data-msg="Danh sách tướng"><span class="pic"><svg viewBox="0 0 110 96"><path d="M20 78 Q20 22 55 18 Q90 22 90 78Z" fill="#2f7a3a" stroke="#183f1e" stroke-width="3"/><path d="M20 66 H90 V80 H20Z" fill="#d9a441" stroke="#7a5312" stroke-width="2"/><path d="M55 18 Q74 2 98 20 Q84 14 70 34" fill="#d8402c" stroke="#7a1d12" stroke-width="2"/><circle cx="55" cy="50" r="8" fill="#f3c862" stroke="#7a5312" stroke-width="2"/></svg></span><i class="dot"></i><span class="plaque t">TƯỚNG</span></button>
+<button class="tab tb" data-msg="Binh chủng: Bộ, Kỵ, Cung, Thương, Mưu"><span class="pic"><svg viewBox="0 0 110 96"><path d="M20 10 L92 90 M90 10 L18 90" stroke="#7a5233" stroke-width="5" stroke-linecap="round"/><path d="M16 6 l10 4 -6 6z M94 6 l-10 4 6 6z" fill="#cfd6dd" stroke="#555" stroke-width="2"/><path d="M38 28 H74 V58 Q74 80 56 88 Q38 80 38 58Z" fill="#a9b3bf" stroke="#4b5560" stroke-width="3"/><path d="M56 34 V80 M44 50 H68" stroke="#6b7682" stroke-width="3"/></svg></span><span class="plaque t">BINH CHỦNG</span></button>
+<button class="tab tn" data-msg="Nâng cấp trang bị, quân và chỉ số"><span class="tag">MỚI</span><span class="pic"><svg viewBox="0 0 110 96"><path d="M8 66 H58 L50 76 H22 L16 92 H50 L44 76" fill="#4f565f" stroke="#2a2f35" stroke-width="2"/><path d="M8 66 H58 V72 H8Z" fill="#6b737d"/><path d="M14 30 L44 58" stroke="#7a5233" stroke-width="6" stroke-linecap="round"/><rect x="8" y="20" width="22" height="14" rx="2" fill="#8d96a0" stroke="#3b4148" stroke-width="2" transform="rotate(42 19 27)"/><path d="M62 22 Q80 14 98 22 L100 60 Q80 72 60 60Z" fill="#7c8a99" stroke="#3b4148" stroke-width="3"/><path d="M66 32 H94 M66 42 H96 M66 52 H96" stroke="#c4ccd5" stroke-width="3"/><path d="M60 22 Q52 30 54 44 L62 40Z M100 22 Q108 30 106 44 L98 40Z" fill="#d9a441"/></svg></span><span class="plaque t">NÂNG CẤP</span></button>
+<button class="tab tc" data-msg="Chiêu mộ 10 lần: mở khóa tướng mới"><span class="tag">MỞ KHÓA TƯỚNG<br>CHIÊU MỘ 10X</span><span class="pic"><svg viewBox="0 0 110 96"><rect x="20" y="16" width="44" height="62" fill="#f6e6c0" stroke="#7a5233" stroke-width="2" transform="rotate(-14 42 47)"/><rect x="12" y="12" width="56" height="8" rx="4" fill="#a86f3e" transform="rotate(-14 40 16)"/><path d="M30 34h22M30 44h22M30 54h14" stroke="#7a5233" stroke-width="2" transform="rotate(-14 42 47)"/><path d="M70 50 H98 Q96 70 84 72 Q72 70 70 50Z" fill="#f3c862" stroke="#8a5a14" stroke-width="2"/><path d="M84 72 V84 M74 86 H94" stroke="#c98d2c" stroke-width="4"/></svg></span><span class="plaque t">CHIÊU MỘ</span></button>
+<button class="tab tt" data-msg="Túi đồ: 46/200"><span class="pic"><svg viewBox="0 0 110 96"><path d="M18 40 Q18 14 55 14 Q92 14 92 40Z" fill="#a8642f" stroke="#4a2712" stroke-width="3"/><rect x="18" y="40" width="74" height="44" fill="#8a4f24" stroke="#4a2712" stroke-width="3"/><path d="M18 40 H92 M30 14 V84 M80 14 V84" stroke="#d9a441" stroke-width="5"/><rect x="48" y="36" width="14" height="16" rx="2" fill="#f3c862" stroke="#7a5312" stroke-width="2"/></svg></span><span class="plaque t">TÚI ĐỒ</span></button>
+
+<div id="toast" role="status"></div>
+</div>
+</div>
+<div id="rotate">Xoay ngang màn hình để xem rõ hơn</div>
+
+<script>
+{
+// ---------- Fit the 1344x756 stage into any window ----------
+const stage = document.getElementById('stage');
+const fit = () => {
+  const s = Math.min(innerWidth / 1344, innerHeight / 756);
+  stage.style.transform = `scale(${s}) translate(-50%,-50%)`;
+};
+addEventListener('resize', fit); fit();
+
+// ---------- Chibi generator (SVG) ----------
+const chibi = o => `
+<svg viewBox="0 0 220 264" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="110" cy="252" rx="62" ry="12" fill="#000" opacity=".25"/>
+  ${o.back || ''}
+  <rect x="84" y="200" width="20" height="46" rx="6" fill="${o.legs}"/><rect x="116" y="200" width="20" height="46" rx="6" fill="${o.legs}"/>
+  <path d="M80 240 h28 v10 h-32z M112 240 h28 l4 10 h-32z" fill="#2b1a10"/>
+  ${o.cape ? `<path d="M70 128 Q40 200 56 236 L110 212 L164 236 Q180 200 150 128Z" fill="${o.cape}"/>` : ''}
+  <path d="M74 124 Q110 112 146 124 L164 218 Q110 232 56 218Z" fill="${o.robe}" stroke="${o.robeLine}" stroke-width="3"/>
+  <path d="M110 124 L96 218 M110 124 L124 218" stroke="${o.trim}" stroke-width="6" opacity=".9"/>
+  ${o.armor ? `<path d="M80 128 Q110 118 140 128 L144 170 Q110 180 76 170Z" fill="${o.armor}" stroke="${o.robeLine}" stroke-width="2"/><path d="M80 146 H140 M82 160 H138" stroke="${o.robeLine}" stroke-width="2" opacity=".5"/>` : ''}
+  <ellipse cx="66" cy="134" rx="20" ry="16" fill="${o.shoulder}" stroke="${o.robeLine}" stroke-width="2"/>
+  <ellipse cx="154" cy="134" rx="20" ry="16" fill="${o.shoulder}" stroke="${o.robeLine}" stroke-width="2"/>
+  <rect x="78" y="172" width="64" height="12" rx="4" fill="${o.belt}"/>
+  ${o.weapon || ''}
+  <circle cx="58" cy="172" r="11" fill="${o.skin}" stroke="#6b3a22" stroke-width="2"/>
+  <circle cx="162" cy="168" r="11" fill="${o.skin}" stroke="#6b3a22" stroke-width="2"/>
+  ${o.hairBack || ''}
+  <circle cx="110" cy="74" r="54" fill="${o.skin}" stroke="#6b3a22" stroke-width="3"/>
+  <ellipse cx="90" cy="84" rx="7" ry="9" fill="#1d1410"/><ellipse cx="130" cy="84" rx="7" ry="9" fill="#1d1410"/>
+  <circle cx="92" cy="80" r="2.6" fill="#fff"/><circle cx="132" cy="80" r="2.6" fill="#fff"/>
+  <path d="${o.brows || 'M78 68 L100 74 M142 68 L120 74'}" stroke="#1d1410" stroke-width="5" stroke-linecap="round"/>
+  <path d="M104 108 Q110 112 116 108" stroke="#6b3a22" stroke-width="3" fill="none" stroke-linecap="round"/>
+  ${o.blush ? '<ellipse cx="80" cy="100" rx="8" ry="4" fill="#e88" opacity=".45"/><ellipse cx="140" cy="100" rx="8" ry="4" fill="#e88" opacity=".45"/>' : ''}
+  ${o.beard || ''}
+  ${o.hat || ''}
+  ${o.front || ''}
+</svg>`;
+
+const heroes = {
+  guan: {
+    skin:'#c9583f', robe:'#2f7a3a', robeLine:'#173f1d', trim:'#d9a441', armor:'#c9963e', shoulder:'#d9a441', belt:'#6b3f22', legs:'#1f4a26',
+    cape:'#245e2d',
+    brows:'M74 64 L102 76 M146 64 L118 76',
+    beard:'<path d="M80 100 Q84 118 96 122 Q104 150 110 198 Q116 150 124 122 Q136 118 140 100 Q126 114 110 112 Q94 114 80 100Z" fill="#1d1410"/><path d="M92 104 Q110 96 128 104" stroke="#1d1410" stroke-width="6" fill="none" stroke-linecap="round"/>',
+    hat:'<path d="M54 74 Q52 16 110 14 Q168 16 166 74 Q150 46 110 44 Q70 46 54 74Z" fill="#2f7a3a" stroke="#173f1d" stroke-width="3"/><path d="M60 58 Q110 34 160 58" stroke="#d9a441" stroke-width="6" fill="none"/><circle cx="110" cy="40" r="8" fill="#f3c862" stroke="#7a5312" stroke-width="2"/><path d="M60 60 Q40 90 50 120 M160 60 Q178 90 168 120" stroke="#2f7a3a" stroke-width="12" fill="none" stroke-linecap="round"/>',
+    weapon:'<path d="M14 222 L212 108" stroke="#6b3f22" stroke-width="7" stroke-linecap="round"/><path d="M188 120 Q214 74 222 60 Q232 96 206 118Z" fill="#dfe6ee" stroke="#4b5560" stroke-width="3"/><circle cx="186" cy="122" r="6" fill="#d9a441"/>'
+  },
+  zhao: {
+    skin:'#f4d2b2', robe:'#4f6f9a', robeLine:'#25364d', trim:'#c9d0d8', armor:'#c9d0d8', shoulder:'#dde3ea', belt:'#3b4a5e', legs:'#33445c',
+    cape:'#2e4870', blush:true,
+    hairBack:'<path d="M60 70 Q56 128 76 136 L70 90Z M160 70 Q164 128 144 136 L150 90Z" fill="#2b2420"/>',
+    hat:'<path d="M54 76 Q52 18 110 16 Q168 18 166 76 L156 64 Q110 40 64 64Z" fill="#c9d0d8" stroke="#4b5560" stroke-width="3"/><path d="M62 64 Q110 44 158 64 L156 72 Q110 54 64 72Z" fill="#8f9aa7"/><path d="M104 18 L110 2 L116 18" fill="#d9a441"/><path d="M110 10 Q160 -20 214 40 Q170 16 140 30 Q180 30 200 70 Q156 34 118 22Z" fill="#fbfbfb" stroke="#c9ced6" stroke-width="2"/>',
+    weapon:'<path d="M36 230 L206 152" stroke="#7a5233" stroke-width="6" stroke-linecap="round"/><path d="M200 154 L232 140 L206 162Z" fill="#e6ebf0" stroke="#4b5560" stroke-width="2"/><path d="M196 152 q4 10 -4 14" stroke="#c0392b" stroke-width="5"/>'
+  },
+  kong: {
+    skin:'#f4d2b2', robe:'#f2f1ea', robeLine:'#8c96a6', trim:'#5a77a3', shoulder:'#f2f1ea', belt:'#5a77a3', legs:'#3e4a5c',
+    brows:'M80 70 L100 72 M140 70 L120 72',
+    hairBack:'<path d="M58 70 Q52 150 72 160 L74 92Z M162 70 Q168 150 148 160 L146 92Z" fill="#1f1a18"/>',
+    beard:'<path d="M100 112 Q110 140 110 150 Q110 140 120 112 Q110 120 100 112Z" fill="#1f1a18"/><path d="M92 104 Q100 100 106 106 M114 106 Q120 100 128 104" stroke="#1f1a18" stroke-width="3" fill="none"/>',
+    hat:'<path d="M70 50 L74 4 H146 L150 50 Q110 40 70 50Z" fill="#3f6fa8" stroke="#22406a" stroke-width="3"/><path d="M74 20 H146 M76 34 H144" stroke="#9fc1e8" stroke-width="3"/><path d="M58 64 Q60 34 110 30 Q160 34 162 64 Q110 48 58 64Z" fill="#1f1a18"/>',
+    back:'<g class="glow"><circle cx="196" cy="110" r="22" fill="#a77bff" opacity=".35"/><path d="M180 98 q16 -10 24 6 q-12 -4 -16 8" fill="none" stroke="#c9a9ff" stroke-width="4"/></g><path d="M40 150 q-24 30 6 60" stroke="#a77bff" stroke-width="5" fill="none" opacity=".6" class="glow"/>',
+    front:'<g transform="rotate(18 172 150)"><path d="M168 166 L172 128" stroke="#7a5233" stroke-width="5"/><path d="M172 132 Q140 100 158 70 Q172 92 172 104 Q174 86 190 68 Q204 104 174 132Z" fill="#fff" stroke="#9aa3ad" stroke-width="2"/><path d="M172 128 L166 84 M172 128 L184 84" stroke="#c9ced6" stroke-width="2"/></g>'
+  }
+};
+document.getElementById('h1').innerHTML = chibi(heroes.guan);
+document.getElementById('h2').innerHTML = chibi(heroes.zhao);
+document.getElementById('h3').innerHTML = chibi(heroes.kong);
+// avatar: crop of Quan Vũ's head
+document.getElementById('avatar').innerHTML = chibi(heroes.guan).replace('viewBox="0 0 220 264"','viewBox="40 6 140 140"');
+
+// ---------- Interactions ----------
+const toast = document.getElementById('toast');
+let tt;
+const say = m => { toast.textContent = m; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 1800); };
+document.querySelectorAll('[data-msg]').forEach(b => b.addEventListener('click', () => say(b.dataset.msg)));
+document.getElementById('go').addEventListener('click', () => say('Xuất chinh! Vào trận Ải 4-5: Hổ Lao Quan'));
+
+const lines = [
+  'Chủ công, quân mã đã sẵn sàng xuất chinh!',
+  'Thanh Long đao đã mài sắc, chỉ chờ lệnh!',
+  'Tử Long nguyện làm tiên phong!',
+  'Lượng đã tính kỹ, Hổ Lao Quan tất phá.'
+];
+let li = 0;
+const bubble = document.getElementById('bubble');
+setInterval(() => { li = (li + 1) % lines.length; bubble.textContent = lines[li]; }, 4500);
+document.querySelectorAll('.hero').forEach((h, i) => h.addEventListener('click', () => { li = i + 1; bubble.textContent = lines[li]; }));
+
+// falling maple leaves
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  for (let i = 0; i < 10; i++) {
+    const p = document.createElement('i');
+    p.className = 'petal';
+    p.style.left = (300 + Math.random() * 1100) + 'px';
+    p.style.top = '-20px';
+    p.style.animationDuration = (9 + Math.random() * 8) + 's';
+    p.style.animationDelay = (-Math.random() * 15) + 's';
+    stage.appendChild(p);
+  }
+}
+}
+</script>
+</body>
+</html>
