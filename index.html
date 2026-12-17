@@ -20,7 +20,7 @@ button:focus-visible{outline:3px solid #fff3c4;outline-offset:2px;border-radius:
 .press{transition:transform .08s,filter .15s}
 .press:hover{filter:brightness(1.08)}
 .press:active{transform:translateY(3px) scale(.98)}
-.bg{inset:0;width:100%;height:100%}
+.bg{left:0;top:0;width:1344px;height:756px;object-fit:cover}
 .topbar{left:0;top:0;width:1344px;height:62px;background:linear-gradient(#7a4a28,#5a321a);border-bottom:4px solid #3a1f0f;box-shadow:0 3px 0 #c08a43 inset,0 6px 14px rgba(0,0,0,.35)}
 .lord{left:8px;top:2px;width:400px}
 .gold{left:500px;top:10px;width:170px}.ingot{left:680px;top:9px;width:252px}.food{left:944px;top:10px;width:262px}
@@ -49,81 +49,8 @@ button:focus-visible{outline:3px solid #fff3c4;outline-offset:2px;border-radius:
 </head>
 <body>
 <div id="stage">
-<!-- ===== Background: camp, palace, courtyard, wooden platform ===== -->
-<svg class="bg" viewBox="0 0 1344 756" preserveAspectRatio="none" aria-hidden="true">
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a77a"/><stop offset=".35" stop-color="#f2c993"/><stop offset=".6" stop-color="#f8e2b8"/></linearGradient>
-    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdbb98"/><stop offset="1" stop-color="#b39d79"/></linearGradient>
-    <linearGradient id="deck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b57d4b"/><stop offset="1" stop-color="#8e5a32"/></linearGradient>
-    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6470"/><stop offset="1" stop-color="#363b44"/></linearGradient>
-    <radialGradient id="sun" cx=".55" cy=".25" r=".5"><stop offset="0" stop-color="#fff3cf" stop-opacity=".9"/><stop offset="1" stop-color="#fff3cf" stop-opacity="0"/></radialGradient>
-    <pattern id="tiles" width="90" height="34" patternUnits="userSpaceOnUse"><path d="M0 33.5H90M45 0V34" stroke="#a48d68" stroke-width="1.5" opacity=".55"/></pattern>
-    <pattern id="planks" width="400" height="22" patternUnits="userSpaceOnUse"><path d="M0 21.5H400M130 0V22M310 0V22" stroke="#6d4225" stroke-width="1.6" opacity=".55"/></pattern>
-  </defs>
-  <rect width="1344" height="756" fill="url(#sky)"/>
-  <rect width="1344" height="420" fill="url(#sun)"/>
-  <g fill="#fff1d6" opacity=".7"><ellipse cx="420" cy="110" rx="120" ry="16"/><ellipse cx="660" cy="150" rx="90" ry="12"/><ellipse cx="1130" cy="90" rx="110" ry="14"/></g>
-  <!-- mountains -->
-  <path d="M0 300 L90 220 170 260 260 190 360 250 440 210 540 260 640 200 760 250 880 205 980 250 1100 190 1220 240 1344 200 V360 H0Z" fill="#bfa282" opacity=".7"/>
-  <path d="M0 330 L120 270 230 310 340 280 470 320 600 270 720 310 860 270 990 315 1120 270 1250 300 1344 280 V380 H0Z" fill="#a98f72" opacity=".55"/>
-  <!-- distant city wall -->
-  <rect x="440" y="292" width="460" height="66" fill="#d8c19a"/><rect x="440" y="282" width="460" height="12" fill="#b9a079"/>
-  <g fill="#b9a079"><rect x="450" y="272" width="16" height="12"/><rect x="490" y="272" width="16" height="12"/><rect x="530" y="272" width="16" height="12"/><rect x="570" y="272" width="16" height="12"/><rect x="610" y="272" width="16" height="12"/><rect x="650" y="272" width="16" height="12"/><rect x="690" y="272" width="16" height="12"/><rect x="730" y="272" width="16" height="12"/><rect x="770" y="272" width="16" height="12"/><rect x="810" y="272" width="16" height="12"/><rect x="850" y="272" width="16" height="12"/></g>
-  <!-- gate tower -->
-  <rect x="600" y="262" width="96" height="40" fill="#a33a26"/><path d="M584 266 Q648 238 712 266 L700 252 Q648 228 596 252Z" fill="url(#roof)"/>
-  <!-- right palace silhouette -->
-  <g opacity=".95"><rect x="910" y="182" width="250" height="40" fill="#9c3a25"/><path d="M870 188 Q1035 150 1200 188 L1180 168 Q1035 128 890 168Z" fill="url(#roof)"/><path d="M930 140 Q1035 112 1140 140 L1128 126 Q1035 98 942 126Z" fill="url(#roof)"/></g>
-  <!-- main palace -->
-  <rect x="236" y="246" width="296" height="120" fill="#e8d6b2"/>
-  <g fill="#9b2f22"><rect x="254" y="254" width="12" height="112"/><rect x="314" y="254" width="12" height="112"/><rect x="444" y="254" width="12" height="112"/><rect x="504" y="254" width="12" height="112"/></g>
-  <rect x="346" y="290" width="78" height="76" fill="#7b2a1a"/><path d="M346 290 h78 v6 h-78z" fill="#c9963e"/>
-  <path d="M196 254 Q384 210 572 254 L556 232 Q384 188 212 232Z" fill="url(#roof)"/>
-  <rect x="272" y="160" width="226" height="74" fill="#e3cfa8"/>
-  <g fill="#9b2f22"><rect x="286" y="166" width="10" height="66"/><rect x="474" y="166" width="10" height="66"/></g>
-  <rect x="348" y="180" width="76" height="22" rx="3" fill="#3a2515" stroke="#c9963e" stroke-width="2"/>
-  <path d="M232 166 Q384 128 536 166 L520 146 Q384 106 248 146Z" fill="url(#roof)"/>
-  <path d="M232 166 l-14 -10 M536 166 l14 -10 M196 254 l-16 -10 M572 254 l16 -10" stroke="#363b44" stroke-width="6" stroke-linecap="round"/>
-  <!-- banners -->
-  <g><line x1="552" y1="170" x2="552" y2="330" stroke="#5a3a1e" stroke-width="4"/><path d="M554 196 h44 v52 l-22 -10 -22 10z" fill="#c74a2a"/><circle cx="576" cy="216" r="9" fill="none" stroke="#f3c862" stroke-width="3"/></g>
-  <g><line x1="168" y1="140" x2="168" y2="290" stroke="#5a3a1e" stroke-width="4"/><path d="M170 150 h38 v64 l-19 -10 -19 10z" fill="#c74a2a"/></g>
-  <g><line x1="744" y1="262" x2="744" y2="340" stroke="#5a3a1e" stroke-width="3"/><path d="M746 270 h28 v34 l-14 -6 -14 6z" fill="#c74a2a"/></g>
-  <!-- left pavilion (recruit tent) -->
-  <path d="M-10 280 Q80 250 170 280 L160 262 Q80 232 0 262Z" fill="url(#roof)"/>
-  <rect x="0" y="280" width="160" height="150" fill="#7d2a1d"/><path d="M0 286 Q40 340 10 420 M160 286 Q120 340 150 420" stroke="#b8402c" stroke-width="18" fill="none"/>
-  <rect x="20" y="400" width="110" height="36" fill="#6b3f22"/>
-  <!-- tents right -->
-  <g fill="#f2ead8" stroke="#bfae8d" stroke-width="2"><path d="M1240 300 L1310 360 1180 360Z"/><path d="M1290 300 L1360 380 1230 380Z"/><path d="M740 316 L790 360 690 360Z"/><path d="M786 320 L830 362 740 362Z"/></g>
-  <!-- courtyard -->
-  <path d="M0 360 H1344 V756 H0Z" fill="url(#ground)"/>
-  <path d="M0 360 H1344 V756 H0Z" fill="url(#tiles)"/>
-  <!-- fence right -->
-  <g stroke="#7a5233" stroke-width="5"><line x1="1290" y1="400" x2="1290" y2="470"/><line x1="1316" y1="396" x2="1316" y2="466"/><line x1="1342" y1="392" x2="1342" y2="462"/><line x1="1280" y1="420" x2="1344" y2="410"/><line x1="1280" y1="448" x2="1344" y2="438"/></g>
-  <g stroke="#7a5233" stroke-width="4"><line x1="690" y1="340" x2="690" y2="390"/><line x1="706" y1="338" x2="706" y2="388"/><line x1="722" y1="336" x2="722" y2="386"/><line x1="738" y1="334" x2="738" y2="384"/></g>
-  <!-- wooden platform -->
-  <path d="M40 470 L130 412 H760 L800 470 V580 L40 600Z" fill="#6b3f22"/>
-  <path d="M40 470 L130 412 H760 L800 470 L780 556 L20 576Z" fill="url(#deck)"/>
-  <path d="M40 470 L130 412 H760 L800 470 L780 556 L20 576Z" fill="url(#planks)"/>
-  <ellipse cx="410" cy="492" rx="150" ry="34" fill="none" stroke="#7a4b2a" stroke-width="3" opacity=".6"/>
-  <path d="M20 576 L780 556 V600 L20 624Z" fill="#5a331b"/>
-  <!-- railing back -->
-  <g stroke="#7a4426" stroke-width="7" stroke-linecap="round"><line x1="130" y1="412" x2="130" y2="372"/><line x1="760" y1="412" x2="760" y2="372"/><line x1="490" y1="412" x2="490" y2="380"/></g>
-  <path d="M130 384 L490 392 M490 392 H760" stroke="#8c5430" stroke-width="7"/>
-  <!-- stairs -->
-  <g><path d="M520 580 H720 L760 676 H480Z" fill="#8e5a32"/><path d="M510 604 H730 M500 628 H740 M490 652 H750" stroke="#5a331b" stroke-width="5"/><path d="M520 580 L480 676 M720 580 L760 676" stroke="#6b3f22" stroke-width="10"/></g>
-  <!-- railing front -->
-  <g stroke="#5a2e15" stroke-width="10" stroke-linecap="round"><line x1="30" y1="574" x2="30" y2="510"/><line x1="140" y1="572" x2="140" y2="508"/><line x1="250" y1="570" x2="250" y2="506"/><line x1="360" y1="567" x2="360" y2="503"/><line x1="470" y1="564" x2="470" y2="502"/><line x1="790" y1="555" x2="790" y2="490"/><line x1="800" y1="470" x2="800" y2="430"/></g>
-  <path d="M0 518 L500 508 M0 548 L500 538 M790 494 L800 440" stroke="#7a4426" stroke-width="9"/>
-  <!-- weapon rack / crates -->
-  <g transform="translate(1196 582)"><rect width="140" height="104" fill="#9a6838" stroke="#5a331b" stroke-width="5"/><path d="M0 0 L140 104 M140 0 L0 104" stroke="#5a331b" stroke-width="6"/></g>
-  <!-- autumn trees -->
-  <g fill="#d2602b"><circle cx="1240" cy="96" r="44"/><circle cx="1300" cy="80" r="50"/><circle cx="1180" cy="120" r="30"/><circle cx="1330" cy="140" r="40"/></g>
-  <g fill="#e98a3a" opacity=".9"><circle cx="1214" cy="84" r="24"/><circle cx="1282" cy="120" r="26"/><circle cx="1320" cy="60" r="22"/></g>
-  <path d="M1344 180 Q1290 150 1220 140" stroke="#5a331b" stroke-width="7" fill="none"/>
-  <g fill="#c9572a"><circle cx="20" cy="200" r="38"/><circle cx="60" cy="240" r="30"/><circle cx="0" cy="260" r="34"/></g>
-  <g fill="#d2602b"><circle cx="40" cy="640" r="42"/><circle cx="96" cy="680" r="36"/><circle cx="10" cy="700" r="40"/></g>
-  <g fill="#e98a3a"><circle cx="70" cy="630" r="18"/><circle cx="30" cy="680" r="16"/></g>
-</svg>
-
+<!-- ===== Background ===== -->
+<img class="bg" src="assets/bg/doanh-trai-main.jpg" alt="">
 
 <!-- ===== Top bar ===== -->
 <div class="topbar"></div>
