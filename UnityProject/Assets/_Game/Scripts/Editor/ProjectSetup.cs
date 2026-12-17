@@ -14,7 +14,7 @@ namespace CuuCung.EditorTools
     public static class ProjectSetup
     {
         const string HomeScene = "Assets/_Game/Scenes/Home.unity";
-        const string DoneKey = "CuuCung.ProjectSetup.v1";
+        const string DoneKey = "CuuCung.ProjectSetup.v2";
 
         static ProjectSetup()
         {
@@ -44,6 +44,9 @@ namespace CuuCung.EditorTools
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+            PlayerSettings.resizableWindow = false;
+            PlayerSettings.defaultIsNativeResolution = false;
 
             var scenes = EditorBuildSettings.scenes.ToList();
             if (!scenes.Any(s => s.path == HomeScene))

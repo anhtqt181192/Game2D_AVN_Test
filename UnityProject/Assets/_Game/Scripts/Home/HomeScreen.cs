@@ -21,10 +21,20 @@ namespace CuuCung.Home
         void Awake()
         {
             UIKit.EnsureEventSystem();
+            EnsureAspectLock();
             if (transform.Find(CanvasName) == null) Build();
             if (toast == null) toast = GetComponentInChildren<ToastView>(true);
             if (bubble == null) bubble = GetComponentInChildren<SpeechBubble>(true);
             Wire();
+        }
+
+        /// <summary>Khoá khung hình 16:9 trên camera chính.</summary>
+        public static Camera EnsureAspectLock()
+        {
+            var cam = Camera.main;
+            if (cam == null) cam = Object.FindAnyObjectByType<Camera>();
+            if (cam != null && cam.GetComponent<AspectLock>() == null) cam.gameObject.AddComponent<AspectLock>();
+            return cam;
         }
 
         void Wire()
@@ -73,7 +83,18 @@ namespace CuuCung.Home
             // ----- Canvas -----
             var canvasRt = UIKit.Node(CanvasName, transform);
             var canvas = canvasRt.gameObject.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var cam = EnsureAspectLock();
+            if (cam != null)
+            {
+                // Canvas vẽ theo camera nên chỉ nằm trong khung 16:9 của camera, không tràn ra viền
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = cam;
+                canvas.planeDistance = 10f;
+            }
+            else
+            {
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            }
             var scaler = canvasRt.gameObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(UIKit.DesignWidth, UIKit.DesignHeight);

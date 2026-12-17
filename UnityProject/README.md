@@ -26,7 +26,7 @@ Assets/_Game/
 
 ## Cách màn Trang chủ hoạt động
 
-- Canvas *Screen Space Overlay*, Canvas Scaler *Scale With Screen Size* 1344x756, chế độ *Expand*: luôn thấy trọn khung 16:9, nền doanh trại phủ kín các tỉ lệ khác.
+- Khung hình khoá cứng 16:9 (1344x756): `AspectLock` trên Main Camera thêm viền đen khi cửa sổ rộng hoặc cao hơn, Canvas ở chế độ *Screen Space - Camera* nên UI không bị kéo giãn. Bản build chạy cửa sổ 1344x756, không cho kéo giãn cửa sổ.
 - Toạ độ từng thành phần lấy đúng theo `index.html` (gốc trên-trái, đơn vị px của khung 1344x756).
 - Khi Play, nếu scene chưa có UI thì `HomeScreen` tự dựng. Muốn kéo thả chỉnh vị trí trong Editor: menu **Cửu Cung → Dựng UI Trang chủ vào Scene**, rồi lưu scene. Từ đó UI là GameObject thật, sửa được trong Inspector (câu thông báo của mỗi nút nằm ở component `HomeAction`).
 - Nút **Xuất Chinh** sẽ chuyển sang scene tên `Battle` khi scene đó có trong Build Settings; hiện chỉ hiện thông báo.
