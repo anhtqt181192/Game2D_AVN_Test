@@ -30,6 +30,14 @@ namespace CuuCung.Data
         public float rageMultiplier = 2f;
         public string portraitSprite;   // đường dẫn trong Resources, ví dụ "UI/hero-quanvu"
 
+        // Hiệu ứng kèm kỹ năng Nộ:
+        //   stun / poison / silence  → lên địch trúng chiêu (theo tỉ lệ effectChance)
+        //   atkUp / defUp / spdUp    → lên phe ta (AllyBuff: cả đội; vùng khác: bản thân)
+        // Kỹ năng AllyBuff luôn hồi máu cả đội = Công × rageMultiplier × battle.allyBuffHealRate.
+        public string rageEffect;
+        public float effectChance = 1f;
+        public int effectTurns = 2;
+
         public TroopType DefaultTroop => ParseEnum(troop, TroopType.BoBinh);
         public RageArea RageArea => ParseEnum(rageArea, Data.RageArea.SingleTarget);
 

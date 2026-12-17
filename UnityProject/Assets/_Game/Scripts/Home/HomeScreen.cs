@@ -59,9 +59,22 @@ namespace CuuCung.Home
                     if (bubble != null) bubble.Show(a.index);
                     break;
                 case HomeActionKind.Sortie:
-                    // Khi đã có scene Battle thì vào trận thật; chưa có thì tính kết quả theo Lực Chiến
+                    // Đánh ngay ải đang tới; có scene Battle thì xem trận, không thì chỉ báo kết quả
                     if (Application.CanStreamedLevelBeLoaded(BattleSceneName))
+                    {
+                        var o = Campaign.Sortie();
+                        if (!o.ok) { if (toast != null) toast.Show(o.message); break; }
+                        BattleLaunch.Set(o.result, o.report, false, BattleLaunch.HomeScene);
                         SceneManager.LoadScene(BattleSceneName);
+                    }
+                    else if (toast != null) toast.Show(HomeCommands.Run(a));
+                    break;
+                case HomeActionKind.OpenCampaign:
+                    if (Application.CanStreamedLevelBeLoaded(BattleLaunch.CampaignScene))
+                    {
+                        BattleLaunch.SelectedStageId = null;
+                        SceneManager.LoadScene(BattleLaunch.CampaignScene);
+                    }
                     else if (toast != null) toast.Show(HomeCommands.Run(a));
                     break;
                 default:
@@ -240,6 +253,9 @@ namespace CuuCung.Home
             var size = vuotai.rectTransform.sizeDelta;
             hud.stage = HomeHud.LabelOn(vuotai, "StageName", 78, 101, 336, 126, TextAnchor.MiddleCenter, 19);
 
+            // Bấm vào khung (ngoài nút Xuất Chinh) để mở bản đồ Vượt Ải
+            Act(UIKit.HitArea("OpenMap", vuotai.transform, 0, 0, size.x, size.y * 0.72f), HomeActionKind.OpenCampaign, "");
+
             var glow = UIKit.Panel("SortieGlow", vuotai.transform, Color.clear);
             UIKit.Place(glow.rectTransform, size.x * 0.2f, size.y * 0.66f, size.x * 0.6f, size.y * 0.37f);
             glow.gameObject.AddComponent<PulseGlow>();
@@ -267,7 +283,7 @@ namespace CuuCung.Home
                 Act(UIKit.HitArea(t.name, bar.transform, t.x, h - 140, t.w, 140), t.kind, "");
         }
 
-        static ToastView BuildToast(RectTransform stage)
+        public static ToastView BuildToast(RectTransform stage)
         {
             var panel = UIKit.Panel("Toast", stage, new Color(0.17f, 0.086f, 0.03f, 0.92f));
             var rt = panel.rectTransform;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CuuCung.Battle;
 
 namespace CuuCung.Data
 {
@@ -44,6 +45,26 @@ namespace CuuCung.Data
         public int arenaTicketsUsed;
         public int dungeonRunsUsed;
         public List<QuestProgress> quests = new List<QuestProgress>();
+    }
+
+    /// <summary>
+    /// Chiến báo đã lưu. Không lưu từng đòn đánh: lưu đội hình hai bên + seed, khi xem lại thì mô phỏng lại
+    /// (mô phỏng tất định nên ra đúng trận cũ).
+    /// </summary>
+    [Serializable]
+    public class BattleReport
+    {
+        public int id;
+        public string stageId;
+        public string title;      // "Ải 4-5: Đại Chiến Hổ Lao Quan"
+        public long unix;
+        public int seed;
+        public bool won;
+        public int stars;
+        public int rounds;
+        public string mvp;
+        public string rewards;    // câu mô tả phần thưởng đã nhận
+        public BattleSetup setup;
     }
 
     [Serializable]
@@ -106,6 +127,8 @@ namespace CuuCung.Data
         public DailySave daily = new DailySave();
         public int nextMailId = 1;
         public List<MailData> mails = new List<MailData>();
+        public int nextReportId = 1;
+        public List<BattleReport> reports = new List<BattleReport>();
         public SettingsSave settings = new SettingsSave();
 
         /// <summary>Bảo đảm không còn trường null sau khi đọc JSON cũ.</summary>
@@ -120,6 +143,8 @@ namespace CuuCung.Data
             daily.quests ??= new List<QuestProgress>();
             mails ??= new List<MailData>();
             foreach (var m in mails) m.rewards ??= new List<Reward>();
+            reports ??= new List<BattleReport>();
+            reports.RemoveAll(r => r == null || r.setup == null);
             settings ??= new SettingsSave();
         }
     }

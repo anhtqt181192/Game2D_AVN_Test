@@ -21,7 +21,8 @@ namespace CuuCung.Home
         TabTroops,
         TabUpgrade,
         TabRecruit,
-        TabBag
+        TabBag,
+        OpenCampaign  // bấm khung Vượt Ải: mở bản đồ chiến dịch
     }
 
     /// <summary>

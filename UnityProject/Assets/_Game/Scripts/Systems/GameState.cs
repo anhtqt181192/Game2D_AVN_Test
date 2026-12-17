@@ -69,9 +69,20 @@ namespace CuuCung.Systems
             Changed?.Invoke();
         }
 
+        /// <summary>true: không ghi xuống PlayerPrefs (dùng khi chạy thử, kiểm tra cân bằng).</summary>
+        public static bool Transient;
+
+        /// <summary>Dùng một dữ liệu lưu tạm (không ghi xuống máy) — cho công cụ kiểm tra trong Editor.</summary>
+        public static void UseTemporary(PlayerSave s)
+        {
+            Transient = true;
+            save = s;
+            save.Normalize();
+        }
+
         static void Persist()
         {
-            if (save == null) return;
+            if (save == null || Transient) return;
             save.lastSavedUnix = NowUnix;
             PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(save));
             PlayerPrefs.Save();

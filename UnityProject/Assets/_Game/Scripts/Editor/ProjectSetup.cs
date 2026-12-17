@@ -14,7 +14,13 @@ namespace CuuCung.EditorTools
     public static class ProjectSetup
     {
         const string HomeScene = "Assets/_Game/Scenes/Home.unity";
-        const string DoneKey = "CuuCung.ProjectSetup.v2";
+        const string DoneKey = "CuuCung.ProjectSetup.v3";
+
+        /// <summary>Các scene của game, theo thứ tự trong Build (Home mở đầu tiên).</summary>
+        public static readonly string[] GameScenes =
+        {
+            HomeScene, "Assets/_Game/Scenes/Campaign.unity", "Assets/_Game/Scenes/Battle.unity"
+        };
 
         static ProjectSetup()
         {
@@ -48,13 +54,24 @@ namespace CuuCung.EditorTools
             PlayerSettings.resizableWindow = false;
             PlayerSettings.defaultIsNativeResolution = false;
 
-            var scenes = EditorBuildSettings.scenes.ToList();
-            if (!scenes.Any(s => s.path == HomeScene))
-            {
-                scenes.Insert(0, new EditorBuildSettingsScene(HomeScene, true));
-                EditorBuildSettings.scenes = scenes.ToArray();
-            }
-            Debug.Log("[Cửu Cung] Đã áp dụng cài đặt: tên game, màn hình ngang 16:9, scene Home trong Build.");
+            // Home, Campaign, Battle đứng đầu Build theo đúng thứ tự; giữ lại scene khác người dùng tự thêm
+            var others = EditorBuildSettings.scenes.Where(s => !GameScenes.Contains(s.path)).ToList();
+            var scenes = GameScenes.Where(System.IO.File.Exists).Select(p => new EditorBuildSettingsScene(p, true)).ToList();
+            scenes.AddRange(others);
+            EditorBuildSettings.scenes = scenes.ToArray();
+            Debug.Log("[Cửu Cung] Đã áp dụng cài đặt: tên game, màn hình ngang 16:9, scene Home / Campaign / Battle trong Build.");
+        }
+
+        [MenuItem("Cửu Cung/Mở scene Vượt Ải")]
+        static void OpenCampaign() => OpenScene(GameScenes[1]);
+
+        [MenuItem("Cửu Cung/Mở scene Chiến đấu (trận thử)")]
+        static void OpenBattle() => OpenScene(GameScenes[2]);
+
+        static void OpenScene(string path)
+        {
+            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                EditorSceneManager.OpenScene(path);
         }
 
         [MenuItem("Cửu Cung/Mở scene Trang chủ")]

@@ -24,6 +24,7 @@ namespace CuuCung.Home
                 case HomeActionKind.TabUpgrade: return Roster.LevelUpWeakest();
                 case HomeActionKind.TabRecruit: return Recruit.Single();
                 case HomeActionKind.TabBag: return Inventory.Summary();
+                case HomeActionKind.OpenCampaign: return $"Bản đồ Vượt Ải chưa có trong Build. {Campaign.CurrentTitle}";
                 default: return a.message;
             }
         }

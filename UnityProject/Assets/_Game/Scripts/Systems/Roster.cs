@@ -159,6 +159,33 @@ namespace CuuCung.Systems
                 }
         }
 
+        /// <summary>
+        /// Tự xếp đội hình: lấy tối đa 5 tướng mạnh nhất; Bộ, Thương, Kỵ đứng hàng trước, Cung và Mưu đứng hàng sau.
+        /// </summary>
+        public static string AutoArrange()
+        {
+            if (S.generals.Count == 0) return "Chưa có tướng nào.";
+            int Rank(OwnedGeneral g) => g.Troop(Cfg.General(g.id)) switch
+            {
+                TroopType.BoBinh => 0, TroopType.ThuongBinh => 1, TroopType.KyBinh => 2, TroopType.CungBinh => 3, _ => 4
+            };
+            var best = S.generals.Where(g => Cfg.General(g.id) != null)
+                .OrderByDescending(PlayerProgress.GeneralPower).Take(Formation.MaxSquads)
+                .OrderBy(Rank).ThenByDescending(PlayerProgress.GeneralPower).ToList();
+            int[] front = { 1, 0, 2, 4, 3, 5, 7, 6, 8 };
+            int[] back = { 7, 6, 8, 4, 3, 5, 1, 0, 2 };
+            var used = new HashSet<int>();
+            S.formation.Clear();
+            foreach (var g in best)
+            {
+                int cell = (Rank(g) <= 2 ? front : back).First(c => !used.Contains(c));
+                used.Add(cell);
+                S.formation.Add(new FormationSlot { generalId = g.id, row = cell / 3, col = cell % 3 });
+            }
+            GameState.Commit();
+            return $"Đã tự xếp {best.Count} đạo quân. Lực chiến {GameState.Format(PlayerProgress.Power)}.";
+        }
+
         /// <summary>Chuyển đội hình lưu thành <see cref="Formation"/> cho màn chiến đấu.</summary>
         public static Formation BuildFormation()
         {
@@ -176,7 +203,7 @@ namespace CuuCung.Systems
         public static string Summary()
         {
             var strongest = S.generals.OrderByDescending(PlayerProgress.GeneralPower).FirstOrDefault();
-            string best = strongest != null ? $", mạnh nhất {Cfg.General(strongest.id)?.displayName} Lv.{strongest.level} {strongest.stars}★" : "";
+            string best = strongest != null ? $", mạnh nhất {Cfg.General(strongest.id)?.displayName} Lv.{strongest.level} {strongest.stars} sao" : "";
             return $"Tướng: {S.generals.Count}/{Cfg.generals.Length}, đội hình {S.formation.Count}/{Formation.MaxSquads}{best}.";
         }
     }

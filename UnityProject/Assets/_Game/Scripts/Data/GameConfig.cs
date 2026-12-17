@@ -40,6 +40,38 @@ namespace CuuCung.Data
         public int firstClearIngot;
         public string dropItemId;
         public int dropCount;
+        public EnemySlot[] enemies;  // đội hình địch; bỏ trống thì game tự tạo theo chương và Lực Chiến địch
+    }
+
+    /// <summary>Một đạo quân địch trong ải. weight = tỉ trọng Lực Chiến (tướng chủ ải nên để 1.5–2).</summary>
+    [Serializable]
+    public class EnemySlot
+    {
+        public string generalId;
+        public int row;
+        public int col;
+        public string troop;        // bỏ trống = binh chủng mặc định của tướng
+        public float weight = 1f;
+    }
+
+    /// <summary>Thông số mô phỏng trận đấu.</summary>
+    [Serializable]
+    public class BattleConfig
+    {
+        public int maxRounds = 20;
+        public float critChance = 0.12f;
+        public float critMultiplier = 1.5f;
+        public float dodgeChance = 0.05f;
+        public float spdUpDodgeBonus = 0.10f;
+        public float buffPercent = 0.25f;          // atkUp / defUp / spdUp
+        public float poisonPercent = 0.06f;        // % máu tối đa mỗi lượt
+        public float allyBuffHealRate = 0.5f;
+        public float infantryRangedReduction = 0.25f; // Bộ Binh giảm sát thương từ Cung Binh
+        public float spearRiposteChance = 0.3f;    // Thương Binh phản công khi bị đánh cận chiến
+        public float spearRiposteRate = 0.5f;
+        public int maxReports = 20;
+        // Quân địch chia Lực Chiến cho nhiều đạo quân nhỏ nên yếu hơn con số; hệ số này bù lại (nhân vào Máu, Công, Thủ)
+        public float enemyStatScale = 1f;
     }
 
     [Serializable]
@@ -176,6 +208,7 @@ namespace CuuCung.Data
         public PlayerLevelConfig playerLevel;
         public FoodConfig food;
         public ActivityConfig activities;
+        public BattleConfig battle;
         public StartState start;
 
         static GameConfig current;
@@ -229,6 +262,7 @@ namespace CuuCung.Data
             playerLevel ??= new PlayerLevelConfig();
             food ??= new FoodConfig();
             activities ??= new ActivityConfig();
+            battle ??= new BattleConfig();
             start ??= new StartState();
 
             generalById = new Dictionary<string, GeneralData>();

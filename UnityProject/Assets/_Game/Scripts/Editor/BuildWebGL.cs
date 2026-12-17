@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
@@ -50,7 +51,7 @@ namespace CuuCung.EditorTools
             Directory.CreateDirectory(OutputDir);
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { HomeScene },
+                scenes = ProjectSetup.GameScenes.Where(File.Exists).ToArray(),
                 locationPathName = OutputDir,
                 target = BuildTarget.WebGL,
                 targetGroup = BuildTargetGroup.WebGL,
