@@ -11,6 +11,8 @@ namespace CuuCung.Home
         public Text label;
         public float showSeconds = 1.8f;
         public float fadeSeconds = 0.25f;
+        [Tooltip("Câu dài hơn bề rộng này sẽ tự xuống dòng")]
+        public float maxWidth = 1000f;
 
         CanvasGroup group;
         RectTransform rt;
@@ -28,9 +30,27 @@ namespace CuuCung.Home
 
         public void Show(string message)
         {
-            if (label != null) label.text = message;
+            if (label != null)
+            {
+                label.text = message;
+                FitWidth();
+            }
             if (routine != null) StopCoroutine(routine);
             routine = StartCoroutine(Run());
+        }
+
+        /// <summary>Câu ngắn hiện một dòng; câu dài thì giới hạn bề rộng và xuống dòng.</summary>
+        void FitWidth()
+        {
+            var le = label.GetComponent<LayoutElement>();
+            if (le == null) le = label.gameObject.AddComponent<LayoutElement>();
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            le.preferredWidth = -1;
+            if (label.preferredWidth > maxWidth)
+            {
+                label.horizontalOverflow = HorizontalWrapMode.Wrap;
+                le.preferredWidth = maxWidth;
+            }
         }
 
         IEnumerator Run()

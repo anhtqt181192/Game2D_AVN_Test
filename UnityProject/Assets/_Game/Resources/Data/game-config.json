@@ -1,0 +1,200 @@
+{
+  "version": 1,
+
+  "battle": { "maxRounds": 20, "critChance": 0.12, "critMultiplier": 1.5, "dodgeChance": 0.05, "spdUpDodgeBonus": 0.1, "buffPercent": 0.25, "poisonPercent": 0.06, "allyBuffHealRate": 0.5, "infantryRangedReduction": 0.25, "spearRiposteChance": 0.3, "spearRiposteRate": 0.5, "maxReports": 20, "enemyStatScale": 1.12 },
+  "generals": [
+    { "id": "quanvu",     "displayName": "Quan Vũ",       "rarity": 5, "troop": "KyBinh",     "baseStats": { "hp": 5200, "atk": 620, "def": 300, "spd": 88 }, "rageSkillName": "Thanh Long Trảm",      "rageArea": "Column",        "rageMultiplier": 2.0, "rageEffect": "stun",    "effectChance": 0.35, "effectTurns": 1, "portraitSprite": "UI/hero-quanvu" },
+    { "id": "truongphi",  "displayName": "Trương Phi",    "rarity": 4, "troop": "BoBinh",     "baseStats": { "hp": 6400, "atk": 520, "def": 380, "spd": 76 }, "rageSkillName": "Đương Dương Hống",     "rageArea": "Row",           "rageMultiplier": 1.8, "rageEffect": "silence", "effectChance": 0.6,  "effectTurns": 2, "portraitSprite": "" },
+    { "id": "trieuvan",   "displayName": "Triệu Vân",     "rarity": 5, "troop": "ThuongBinh", "baseStats": { "hp": 5000, "atk": 600, "def": 320, "spd": 95 }, "rageSkillName": "Thất Tiến Thất Xuất",  "rageArea": "BackRowPierce", "rageMultiplier": 2.0, "rageEffect": "spdUp",   "effectChance": 1.0,  "effectTurns": 2, "portraitSprite": "UI/hero-trieuvan" },
+    { "id": "gialuong",   "displayName": "Gia Cát Lượng", "rarity": 5, "troop": "MuuBinh",    "baseStats": { "hp": 4200, "atk": 640, "def": 220, "spd": 90 }, "rageSkillName": "Bát Trận Đồ",          "rageArea": "WholeGrid",     "rageMultiplier": 1.4, "rageEffect": "poison",  "effectChance": 0.7,  "effectTurns": 2, "portraitSprite": "UI/hero-khongminh" },
+    { "id": "hoangtrung", "displayName": "Hoàng Trung",   "rarity": 4, "troop": "CungBinh",   "baseStats": { "hp": 4300, "atk": 660, "def": 230, "spd": 84 }, "rageSkillName": "Bách Bộ Xuyên Dương",  "rageArea": "BackRowPierce", "rageMultiplier": 2.0, "rageEffect": "",        "effectChance": 0,    "effectTurns": 0, "portraitSprite": "" },
+    { "id": "taothao",    "displayName": "Tào Tháo",      "rarity": 5, "troop": "MuuBinh",    "baseStats": { "hp": 4800, "atk": 560, "def": 280, "spd": 86 }, "rageSkillName": "Hiệp Thiên Tử",        "rageArea": "AllyBuff",      "rageMultiplier": 1.5, "rageEffect": "atkUp",   "effectChance": 1.0,  "effectTurns": 2, "portraitSprite": "" },
+    { "id": "tumay",      "displayName": "Tư Mã Ý",       "rarity": 4, "troop": "MuuBinh",    "baseStats": { "hp": 4500, "atk": 600, "def": 250, "spd": 87 }, "rageSkillName": "Lang Cố",              "rageArea": "Cross",         "rageMultiplier": 1.8, "rageEffect": "silence", "effectChance": 0.5,  "effectTurns": 2, "portraitSprite": "" },
+    { "id": "huachu",     "displayName": "Hứa Chử",       "rarity": 3, "troop": "BoBinh",     "baseStats": { "hp": 6800, "atk": 480, "def": 420, "spd": 70 }, "rageSkillName": "Hổ Si Hộ Chủ",         "rageArea": "AllyBuff",      "rageMultiplier": 1.3, "rageEffect": "defUp",   "effectChance": 1.0,  "effectTurns": 2, "portraitSprite": "" },
+    { "id": "chudu",      "displayName": "Chu Du",        "rarity": 4, "troop": "CungBinh",   "baseStats": { "hp": 4400, "atk": 650, "def": 240, "spd": 92 }, "rageSkillName": "Hỏa Thiêu Xích Bích",  "rageArea": "Row",           "rageMultiplier": 1.8, "rageEffect": "poison",  "effectChance": 0.8,  "effectTurns": 2, "portraitSprite": "" },
+    { "id": "lubo",       "displayName": "Lữ Bố",         "rarity": 5, "troop": "KyBinh",     "baseStats": { "hp": 5600, "atk": 700, "def": 300, "spd": 98 }, "rageSkillName": "Thiên Hạ Vô Song",     "rageArea": "Cross",         "rageMultiplier": 1.9, "rageEffect": "stun",    "effectChance": 0.3,  "effectTurns": 1, "portraitSprite": "" }
+  ],
+
+  "items": [
+    { "id": "equip_sword",    "displayName": "Thanh Đồng Kiếm",  "category": "equipment",  "stackMax": 1,  "value": 0 },
+    { "id": "equip_armor",    "displayName": "Bì Giáp",          "category": "equipment",  "stackMax": 1,  "value": 0 },
+    { "id": "equip_helmet",   "displayName": "Đồng Khôi",        "category": "equipment",  "stackMax": 1,  "value": 0 },
+    { "id": "exp_book_s",     "displayName": "Binh Thư Sơ Cấp",  "category": "expBook",    "stackMax": 99, "value": 500 },
+    { "id": "exp_book_m",     "displayName": "Binh Thư Trung Cấp","category": "expBook",   "stackMax": 99, "value": 2000 },
+    { "id": "troop_token",    "displayName": "Binh Phù",         "category": "material",   "stackMax": 99, "value": 0 },
+    { "id": "recruit_ticket", "displayName": "Chiêu Mộ Lệnh",    "category": "ticket",     "stackMax": 99, "value": 0 },
+    { "id": "food_pack",      "displayName": "Bao Lương Thảo",   "category": "consumable", "stackMax": 99, "value": 100 },
+    { "id": "gold_bag",       "displayName": "Túi Vàng",         "category": "consumable", "stackMax": 99, "value": 5000 }
+  ],
+
+  "chapters": [
+    { "chapter": 1, "name": "Khăn Vàng Nổi Dậy", "map": "Campaign/map",
+      "nodes": [ { "x": 153, "y": 555 }, { "x": 335, "y": 470 }, { "x": 393, "y": 290 }, { "x": 700, "y": 285 }, { "x": 754, "y": 425 }, { "x": 785, "y": 598 }, { "x": 1025, "y": 535 }, { "x": 1181, "y": 425 }, { "x": 969, "y": 292 }, { "x": 1170, "y": 232 } ] },
+    { "chapter": 2, "name": "Diệt Khăn Vàng", "map": "Campaign/map",
+      "nodes": [ { "x": 153, "y": 555 }, { "x": 335, "y": 470 }, { "x": 393, "y": 290 }, { "x": 700, "y": 285 }, { "x": 754, "y": 425 }, { "x": 785, "y": 598 }, { "x": 1025, "y": 535 }, { "x": 1181, "y": 425 }, { "x": 969, "y": 292 }, { "x": 1170, "y": 232 } ] },
+    { "chapter": 3, "name": "Loạn Thập Thường Thị", "map": "Campaign/map",
+      "nodes": [ { "x": 153, "y": 555 }, { "x": 335, "y": 470 }, { "x": 393, "y": 290 }, { "x": 700, "y": 285 }, { "x": 754, "y": 425 }, { "x": 785, "y": 598 }, { "x": 1025, "y": 535 }, { "x": 1181, "y": 425 }, { "x": 969, "y": 292 }, { "x": 1170, "y": 232 } ] },
+    { "chapter": 4, "name": "Thảo Phạt Đổng Trác", "map": "Campaign/map",
+      "nodes": [ { "x": 153, "y": 555 }, { "x": 335, "y": 470 }, { "x": 393, "y": 290 }, { "x": 700, "y": 285 }, { "x": 754, "y": 425 }, { "x": 785, "y": 598 }, { "x": 1025, "y": 535 }, { "x": 1181, "y": 425 }, { "x": 969, "y": 292 }, { "x": 1170, "y": 232 } ] },
+    { "chapter": 5, "name": "Loạn Lạc Dương", "map": "Campaign/map",
+      "nodes": [ { "x": 153, "y": 555 }, { "x": 335, "y": 470 }, { "x": 393, "y": 290 }, { "x": 700, "y": 285 }, { "x": 754, "y": 425 }, { "x": 785, "y": 598 }, { "x": 1025, "y": 535 }, { "x": 1181, "y": 425 }, { "x": 969, "y": 292 }, { "x": 1170, "y": 232 } ] }
+  ],
+
+  "stages": [
+    { "id": "1-1", "chapter": 1, "chapterName": "Khăn Vàng Nổi Dậy", "displayName": "Lâu Tang Thôn", "enemyPower": 7720, "foodCost": 6, "gold": 1100, "exp": 180, "firstClearIngot": 20, "dropItemId": "troop_token", "dropCount": 2 },
+    { "id": "1-2", "chapter": 1, "chapterName": "Khăn Vàng Nổi Dậy", "displayName": "Trác Quận Chiêu Binh", "enemyPower": 8355, "foodCost": 6, "gold": 1200, "exp": 200, "firstClearIngot": 20, "dropItemId": "exp_book_s", "dropCount": 2 },
+    { "id": "1-3", "chapter": 1, "chapterName": "Khăn Vàng Nổi Dậy", "displayName": "Hoàng Cân Tiền Đồn", "enemyPower": 9040, "foodCost": 6, "gold": 1150, "exp": 200, "firstClearIngot": 20, "dropItemId": "troop_token", "dropCount": 2 },
+    { "id": "1-4", "chapter": 1, "chapterName": "Khăn Vàng Nổi Dậy", "displayName": "Đào Viên Kết Nghĩa", "enemyPower": 9775, "foodCost": 6, "gold": 1300, "exp": 220, "firstClearIngot": 20, "dropItemId": "exp_book_s", "dropCount": 2 },
+    { "id": "1-5", "chapter": 1, "chapterName": "Khăn Vàng Nổi Dậy", "displayName": "Trác Quận Thành Ngoại", "enemyPower": 10570, "foodCost": 6, "gold": 1250, "exp": 220, "firstClearIngot": 20, "dropItemId": "exp_book_s", "dropCount": 2 },
+    { "id": "1-6", "chapter": 1, "chapterName": "Khăn Vàng Nổi Dậy", "displayName": "Đại Hưng Sơn", "enemyPower": 11437, "foodCost": 6, "gold": 1400, "exp": 240, "firstClearIngot": 20, "dropItemId": "troop_token", "dropCount": 2 },
+    { "id": "1-7", "chapter": 1, "chapterName": "Khăn Vàng Nổi Dậy", "displayName": "Thanh Châu Vây Thành", "enemyPower": 12370, "foodCost": 6, "gold": 1350, "exp": 230, "firstClearIngot": 20, "dropItemId": "troop_token", "dropCount": 3 },
+    { "id": "1-8", "chapter": 1, "chapterName": "Khăn Vàng Nổi Dậy", "displayName": "Thanh Châu Giải Vây", "enemyPower": 13381, "foodCost": 6, "gold": 1500, "exp": 260, "firstClearIngot": 20, "dropItemId": "exp_book_s", "dropCount": 3 },
+    { "id": "1-9", "chapter": 1, "chapterName": "Khăn Vàng Nổi Dậy", "displayName": "Quảng Tông Doanh Trại", "enemyPower": 14470, "foodCost": 6, "gold": 1450, "exp": 220, "firstClearIngot": 25, "dropItemId": "troop_token", "dropCount": 1 },
+    { "id": "1-10", "chapter": 1, "chapterName": "Khăn Vàng Nổi Dậy", "displayName": "Quảng Tông Phá Giặc", "enemyPower": 15656, "foodCost": 8, "gold": 2200, "exp": 320, "firstClearIngot": 50, "dropItemId": "recruit_ticket", "dropCount": 1 },
+    { "id": "2-1", "chapter": 2, "chapterName": "Diệt Khăn Vàng", "displayName": "Trường Xã Dạ Tập", "enemyPower": 16930, "foodCost": 8, "gold": 1600, "exp": 270, "firstClearIngot": 25, "dropItemId": "troop_token", "dropCount": 3 },
+    { "id": "2-2", "chapter": 2, "chapterName": "Diệt Khăn Vàng", "displayName": "Dĩnh Xuyên Hỏa Công", "enemyPower": 18318, "foodCost": 8, "gold": 1800, "exp": 300, "firstClearIngot": 25, "dropItemId": "exp_book_s", "dropCount": 3 },
+    { "id": "2-3", "chapter": 2, "chapterName": "Diệt Khăn Vàng", "displayName": "Khúc Dương Đồn Binh", "enemyPower": 19810, "foodCost": 8, "gold": 1700, "exp": 290, "firstClearIngot": 25, "dropItemId": "exp_book_s", "dropCount": 3 },
+    { "id": "2-4", "chapter": 2, "chapterName": "Diệt Khăn Vàng", "displayName": "Trương Bảo Yêu Thuật", "enemyPower": 21432, "foodCost": 8, "gold": 1900, "exp": 320, "firstClearIngot": 25, "dropItemId": "troop_token", "dropCount": 3 },
+    { "id": "2-5", "chapter": 2, "chapterName": "Diệt Khăn Vàng", "displayName": "Hạ Khúc Dương", "enemyPower": 23180, "foodCost": 8, "gold": 1800, "exp": 310, "firstClearIngot": 25, "dropItemId": "troop_token", "dropCount": 3 },
+    { "id": "2-6", "chapter": 2, "chapterName": "Diệt Khăn Vàng", "displayName": "Dương Thành", "enemyPower": 25076, "foodCost": 8, "gold": 2000, "exp": 340, "firstClearIngot": 25, "dropItemId": "exp_book_s", "dropCount": 3 },
+    { "id": "2-7", "chapter": 2, "chapterName": "Diệt Khăn Vàng", "displayName": "Tây Hoa Truy Binh", "enemyPower": 27120, "foodCost": 8, "gold": 1900, "exp": 320, "firstClearIngot": 25, "dropItemId": "exp_book_s", "dropCount": 3 },
+    { "id": "2-8", "chapter": 2, "chapterName": "Diệt Khăn Vàng", "displayName": "Uyển Thành", "enemyPower": 29339, "foodCost": 8, "gold": 2100, "exp": 360, "firstClearIngot": 25, "dropItemId": "troop_token", "dropCount": 3 },
+    { "id": "2-9", "chapter": 2, "chapterName": "Diệt Khăn Vàng", "displayName": "Quảng Tông Thành Hạ", "enemyPower": 31730, "foodCost": 8, "gold": 1950, "exp": 320, "firstClearIngot": 30, "dropItemId": "troop_token", "dropCount": 1 },
+    { "id": "2-10", "chapter": 2, "chapterName": "Diệt Khăn Vàng", "displayName": "Trương Giác Bại Vong", "enemyPower": 34326, "foodCost": 10, "gold": 3000, "exp": 450, "firstClearIngot": 60, "dropItemId": "recruit_ticket", "dropCount": 1 },
+    { "id": "3-1", "chapter": 3, "chapterName": "Loạn Thập Thường Thị", "displayName": "Thập Thường Thị", "enemyPower": 37130, "foodCost": 10, "gold": 2350, "exp": 380, "firstClearIngot": 30, "dropItemId": "troop_token", "dropCount": 1 },
+    { "id": "3-2", "chapter": 3, "chapterName": "Loạn Thập Thường Thị", "displayName": "Lạc Dương Biến Loạn", "enemyPower": 40162, "foodCost": 10, "gold": 2600, "exp": 420, "firstClearIngot": 30, "dropItemId": "exp_book_m", "dropCount": 1 },
+    { "id": "3-3", "chapter": 3, "chapterName": "Loạn Thập Thường Thị", "displayName": "Kinh Đô Đại Loạn", "enemyPower": 43440, "foodCost": 10, "gold": 2450, "exp": 400, "firstClearIngot": 30, "dropItemId": "exp_book_m", "dropCount": 4 },
+    { "id": "3-4", "chapter": 3, "chapterName": "Loạn Thập Thường Thị", "displayName": "Hà Tiến Mắc Mưu", "enemyPower": 46989, "foodCost": 10, "gold": 2700, "exp": 440, "firstClearIngot": 30, "dropItemId": "troop_token", "dropCount": 4 },
+    { "id": "3-5", "chapter": 3, "chapterName": "Loạn Thập Thường Thị", "displayName": "Bắc Mang Sơn", "enemyPower": 50830, "foodCost": 10, "gold": 2500, "exp": 410, "firstClearIngot": 30, "dropItemId": "troop_token", "dropCount": 1 },
+    { "id": "3-6", "chapter": 3, "chapterName": "Loạn Thập Thường Thị", "displayName": "Viên Thiệu Phá Cung", "enemyPower": 54977, "foodCost": 10, "gold": 2800, "exp": 460, "firstClearIngot": 30, "dropItemId": "exp_book_m", "dropCount": 1 },
+    { "id": "3-7", "chapter": 3, "chapterName": "Loạn Thập Thường Thị", "displayName": "Ôn Minh Viên", "enemyPower": 59470, "foodCost": 10, "gold": 2600, "exp": 430, "firstClearIngot": 30, "dropItemId": "exp_book_m", "dropCount": 4 },
+    { "id": "3-8", "chapter": 3, "chapterName": "Loạn Thập Thường Thị", "displayName": "Đổng Trác Vào Kinh", "enemyPower": 64323, "foodCost": 10, "gold": 2900, "exp": 480, "firstClearIngot": 30, "dropItemId": "troop_token", "dropCount": 4 },
+    { "id": "3-9", "chapter": 3, "chapterName": "Loạn Thập Thường Thị", "displayName": "Kinh Thành Dậy Sóng", "enemyPower": 69580, "foodCost": 10, "gold": 2600, "exp": 420, "firstClearIngot": 40, "dropItemId": "troop_token", "dropCount": 1 },
+    { "id": "3-10", "chapter": 3, "chapterName": "Loạn Thập Thường Thị", "displayName": "Phế Lập Thiên Tử", "enemyPower": 75258, "foodCost": 12, "gold": 4000, "exp": 600, "firstClearIngot": 80, "dropItemId": "recruit_ticket", "dropCount": 1 },
+    { "id": "4-1", "chapter": 4, "chapterName": "Thảo Phạt Đổng Trác", "displayName": "Toan Tảo Hội Minh", "enemyPower": 81400, "foodCost": 12, "gold": 3250, "exp": 500, "firstClearIngot": 35, "dropItemId": "troop_token", "dropCount": 2 },
+    { "id": "4-2", "chapter": 4, "chapterName": "Thảo Phạt Đổng Trác", "displayName": "Tỷ Thủy Quan", "enemyPower": 88052, "foodCost": 12, "gold": 3600, "exp": 560, "firstClearIngot": 35, "dropItemId": "exp_book_m", "dropCount": 2 },
+    { "id": "4-3", "chapter": 4, "chapterName": "Thảo Phạt Đổng Trác", "displayName": "Tỷ Thủy Tiền Đồn", "enemyPower": 95240, "foodCost": 12, "gold": 3350, "exp": 520, "firstClearIngot": 35, "dropItemId": "exp_book_m", "dropCount": 5 },
+    { "id": "4-4", "chapter": 4, "chapterName": "Thảo Phạt Đổng Trác", "displayName": "Hoa Hùng Xuất Trận", "enemyPower": 103021, "foodCost": 12, "gold": 3700, "exp": 580, "firstClearIngot": 35, "dropItemId": "troop_token", "dropCount": 5 },
+    { "id": "4-5", "chapter": 4, "chapterName": "Thảo Phạt Đổng Trác", "displayName": "Hoa Hùng Thách Chiến", "enemyPower": 111430, "foodCost": 12, "gold": 3400, "exp": 540, "firstClearIngot": 35, "dropItemId": "troop_token", "dropCount": 2 },
+    { "id": "4-6", "chapter": 4, "chapterName": "Thảo Phạt Đổng Trác", "displayName": "Ôn Tửu Trảm Hoa Hùng", "enemyPower": 120534, "foodCost": 12, "gold": 3800, "exp": 600, "firstClearIngot": 35, "dropItemId": "exp_book_m", "dropCount": 2 },
+    { "id": "4-7", "chapter": 4, "chapterName": "Thảo Phạt Đổng Trác", "displayName": "Hổ Lao Ngoại Doanh", "enemyPower": 130380, "foodCost": 12, "gold": 3500, "exp": 560, "firstClearIngot": 35, "dropItemId": "exp_book_m", "dropCount": 5 },
+    { "id": "4-8", "chapter": 4, "chapterName": "Thảo Phạt Đổng Trác", "displayName": "Tam Anh Chiến Lữ Bố", "enemyPower": 141025, "foodCost": 12, "gold": 3900, "exp": 620, "firstClearIngot": 35, "dropItemId": "troop_token", "dropCount": 5,
+      "enemies": [ {"generalId": "lubo", "row": 0, "col": 1, "weight": 1.3}, {"generalId": "huachu", "row": 0, "col": 0}, {"generalId": "chudu", "row": 2, "col": 1} ] },
+    { "id": "4-9", "chapter": 4, "chapterName": "Thảo Phạt Đổng Trác", "displayName": "Hổ Lao Quan Hạ", "enemyPower": 152540, "foodCost": 12, "gold": 3400, "exp": 560, "firstClearIngot": 50, "dropItemId": "troop_token", "dropCount": 2 },
+    { "id": "4-10", "chapter": 4, "chapterName": "Thảo Phạt Đổng Trác", "displayName": "Đại Chiến Hổ Lao Quan", "enemyPower": 165000, "foodCost": 14, "gold": 5200, "exp": 800, "firstClearIngot": 100, "dropItemId": "recruit_ticket", "dropCount": 2,
+      "enemies": [ {"generalId": "lubo", "row": 1, "col": 1, "weight": 2.0}, {"generalId": "huachu", "row": 0, "col": 0}, {"generalId": "truongphi", "row": 0, "col": 2}, {"generalId": "tumay", "row": 2, "col": 0}, {"generalId": "hoangtrung", "row": 2, "col": 2} ] },
+    { "id": "5-1", "chapter": 5, "chapterName": "Loạn Lạc Dương", "displayName": "Trường An Dời Đô", "enemyPower": 178470, "foodCost": 14, "gold": 4150, "exp": 650, "firstClearIngot": 40, "dropItemId": "troop_token", "dropCount": 3 },
+    { "id": "5-2", "chapter": 5, "chapterName": "Loạn Lạc Dương", "displayName": "Lạc Dương Hỏa Thiêu", "enemyPower": 193050, "foodCost": 14, "gold": 4600, "exp": 720, "firstClearIngot": 40, "dropItemId": "exp_book_m", "dropCount": 3 },
+    { "id": "5-3", "chapter": 5, "chapterName": "Loạn Lạc Dương", "displayName": "Lạc Dương Tàn Tro", "enemyPower": 208820, "foodCost": 14, "gold": 4250, "exp": 670, "firstClearIngot": 40, "dropItemId": "exp_book_m", "dropCount": 6 },
+    { "id": "5-4", "chapter": 5, "chapterName": "Loạn Lạc Dương", "displayName": "Truy Kích Đổng Trác", "enemyPower": 225869, "foodCost": 14, "gold": 4700, "exp": 740, "firstClearIngot": 40, "dropItemId": "troop_token", "dropCount": 6 },
+    { "id": "5-5", "chapter": 5, "chapterName": "Loạn Lạc Dương", "displayName": "Vinh Dương Truy Binh", "enemyPower": 244310, "foodCost": 14, "gold": 4300, "exp": 680, "firstClearIngot": 40, "dropItemId": "troop_token", "dropCount": 3 },
+    { "id": "5-6", "chapter": 5, "chapterName": "Loạn Lạc Dương", "displayName": "Huỳnh Dương Phục Binh", "enemyPower": 264266, "foodCost": 14, "gold": 4800, "exp": 760, "firstClearIngot": 40, "dropItemId": "exp_book_m", "dropCount": 3 },
+    { "id": "5-7", "chapter": 5, "chapterName": "Loạn Lạc Dương", "displayName": "Giếng Cổ Lạc Dương", "enemyPower": 285850, "foodCost": 14, "gold": 4400, "exp": 700, "firstClearIngot": 40, "dropItemId": "exp_book_m", "dropCount": 6 },
+    { "id": "5-8", "chapter": 5, "chapterName": "Loạn Lạc Dương", "displayName": "Ngọc Tỷ Truyền Quốc", "enemyPower": 309191, "foodCost": 14, "gold": 4900, "exp": 780, "firstClearIngot": 40, "dropItemId": "troop_token", "dropCount": 6 },
+    { "id": "5-9", "chapter": 5, "chapterName": "Loạn Lạc Dương", "displayName": "Chư Hầu Ly Tán", "enemyPower": 334440, "foodCost": 14, "gold": 4200, "exp": 700, "firstClearIngot": 60, "dropItemId": "troop_token", "dropCount": 2 },
+    { "id": "5-10", "chapter": 5, "chapterName": "Loạn Lạc Dương", "displayName": "Quần Hùng Tan Rã", "enemyPower": 361754, "foodCost": 16, "gold": 6500, "exp": 1000, "firstClearIngot": 120, "dropItemId": "recruit_ticket", "dropCount": 2 }
+  ],
+
+  "dailyQuests": [
+    { "id": "q_login",    "displayName": "Đăng nhập",                 "type": "login",          "target": 1, "reward": { "type": "ingot", "itemId": "", "amount": 50 } },
+    { "id": "q_sortie",   "displayName": "Xuất chinh 3 lần",          "type": "sortie",         "target": 3, "reward": { "type": "gold",  "itemId": "", "amount": 20000 } },
+    { "id": "q_recruit",  "displayName": "Chiêu mộ 1 lần",            "type": "recruit",        "target": 1, "reward": { "type": "ingot", "itemId": "", "amount": 80 } },
+    { "id": "q_upgrade",  "displayName": "Nâng cấp tướng 2 lần",      "type": "upgradeGeneral", "target": 2, "reward": { "type": "item",  "itemId": "exp_book_m", "amount": 2 } },
+    { "id": "q_troop",    "displayName": "Nâng cấp binh chủng 1 lần", "type": "upgradeTroop",   "target": 1, "reward": { "type": "item",  "itemId": "troop_token", "amount": 10 } },
+    { "id": "q_arena",    "displayName": "Diễn Võ Trường 2 trận",     "type": "arena",          "target": 2, "reward": { "type": "ingot", "itemId": "", "amount": 60 } },
+    { "id": "q_dungeon",  "displayName": "Phụ Bản Binh Pháp 1 lần",   "type": "dungeon",        "target": 1, "reward": { "type": "item",  "itemId": "troop_token", "amount": 8 } },
+    { "id": "q_gift",     "displayName": "Nhận quà Phúc Lợi",         "type": "claimGift",      "target": 1, "reward": { "type": "gold",  "itemId": "", "amount": 10000 } }
+  ],
+
+  "dailyGifts": [
+    { "day": 1, "rewards": [ { "type": "gold",  "itemId": "", "amount": 10000 }, { "type": "item", "itemId": "exp_book_s", "amount": 5 } ] },
+    { "day": 2, "rewards": [ { "type": "ingot", "itemId": "", "amount": 50 },    { "type": "item", "itemId": "troop_token", "amount": 5 } ] },
+    { "day": 3, "rewards": [ { "type": "item",  "itemId": "recruit_ticket", "amount": 1 }, { "type": "food", "itemId": "", "amount": 120 } ] },
+    { "day": 4, "rewards": [ { "type": "gold",  "itemId": "", "amount": 20000 }, { "type": "item", "itemId": "exp_book_m", "amount": 2 } ] },
+    { "day": 5, "rewards": [ { "type": "ingot", "itemId": "", "amount": 80 },    { "type": "item", "itemId": "troop_token", "amount": 10 } ] },
+    { "day": 6, "rewards": [ { "type": "item",  "itemId": "recruit_ticket", "amount": 2 } ] },
+    { "day": 7, "rewards": [ { "type": "ingot", "itemId": "", "amount": 200 },   { "type": "item", "itemId": "recruit_ticket", "amount": 3 } ] }
+  ],
+
+  "recruit": {
+    "singleCostIngot": 280,
+    "tenCostIngot": 2520,
+    "ticketItemId": "recruit_ticket",
+    "rarity5Rate": 0.03,
+    "rarity4Rate": 0.12,
+    "rarity3Rate": 0.10,
+    "pityPulls": 40,
+    "maxStars": 6,
+    "duplicateAtMaxTokens": 30,
+    "freeGeneralId": "truongphi",
+    "itemDrops": [
+      { "type": "item", "itemId": "exp_book_s",  "amount": 3 },
+      { "type": "item", "itemId": "exp_book_m",  "amount": 1 },
+      { "type": "item", "itemId": "troop_token", "amount": 4 },
+      { "type": "gold", "itemId": "",            "amount": 8000 }
+    ]
+  },
+
+  "upgrade": {
+    "generalGoldBase": 800,
+    "generalGoldPerLevel": 260,
+    "troopMaxLevel": 30,
+    "troopGoldBase": 2000,
+    "troopGoldPerLevel": 1500,
+    "troopTokenBase": 5,
+    "troopTokenPerLevel": 2
+  },
+
+  "power": {
+    "hpWeight": 0.2, "atkWeight": 4, "defWeight": 3, "spdWeight": 8,
+    "perGeneralLevel": 0.10, "perStar": 0.20, "perTroopLevel": 0.08
+  },
+
+  "playerLevel": { "maxLevel": 80, "expBase": 400, "expPerLevelSquared": 60, "foodRefillOnLevelUp": true },
+
+  "food": { "cap": 1200, "regenSeconds": 180, "buyIngotCost": 50, "buyAmount": 120, "overflowCap": 2400 },
+
+  "activities": {
+    "arenaDailyTickets": 5, "arenaWinGold": 6000, "arenaLoseGold": 1500, "arenaWinPoints": 25, "arenaStartRank": 1520,
+    "dungeonDailyRuns": 3, "dungeonRewardItemId": "troop_token", "dungeonRewardCount": 8, "dungeonBookCount": 3
+  },
+
+  "start": {
+    "playerName": "Chủ Công",
+    "level": 28,
+    "exp": 21000,
+    "vip": 3,
+    "gold": 258400,
+    "ingot": 4850,
+    "food": 1200,
+    "bagCapacity": 200,
+    "clearedStages": 39,
+    "generals": [
+      { "id": "quanvu",   "level": 28, "stars": 4 },
+      { "id": "trieuvan", "level": 27, "stars": 4 },
+      { "id": "gialuong", "level": 27, "stars": 4 }
+    ],
+    "troopLevels": [ { "troop": "BoBinh", "level": 8 }, { "troop": "KyBinh", "level": 10 }, { "troop": "CungBinh", "level": 7 }, { "troop": "ThuongBinh", "level": 10 }, { "troop": "MuuBinh", "level": 10 } ],
+    "formation": [
+      { "generalId": "quanvu",   "row": 0, "col": 1 },
+      { "generalId": "trieuvan", "row": 1, "col": 0 },
+      { "generalId": "gialuong", "row": 2, "col": 1 }
+    ],
+    "items": [
+      { "itemId": "equip_sword",    "count": 18 },
+      { "itemId": "equip_armor",    "count": 16 },
+      { "itemId": "equip_helmet",   "count": 4 },
+      { "itemId": "exp_book_s",     "count": 120 },
+      { "itemId": "exp_book_m",     "count": 30 },
+      { "itemId": "troop_token",    "count": 150 },
+      { "itemId": "recruit_ticket", "count": 3 },
+      { "itemId": "food_pack",      "count": 5 },
+      { "itemId": "gold_bag",       "count": 4 }
+    ],
+    "questProgress": [ { "questId": "q_login", "progress": 1 }, { "questId": "q_sortie", "progress": 3 }, { "questId": "q_upgrade", "progress": 2 } ],
+    "mails": [
+      { "title": "Quà chào mừng Chủ Công", "body": "Chúc Chủ Công sớm thống nhất thiên hạ!", "rewards": [ { "type": "ingot", "itemId": "", "amount": 200 }, { "type": "item", "itemId": "recruit_ticket", "amount": 2 } ] },
+      { "title": "Bồi thường bảo trì",     "body": "Cảm ơn Chủ Công đã kiên nhẫn chờ đợi.",  "rewards": [ { "type": "gold",  "itemId": "", "amount": 50000 } ] }
+    ]
+  }
+}

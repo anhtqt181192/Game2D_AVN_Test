@@ -39,6 +39,7 @@ namespace CuuCung.Home
 
         void Update()
         {
+            if (petals == null) return; // ví dụ khi Unity nạp lại script lúc đang Play
             foreach (var p in petals)
             {
                 float k = Mathf.Repeat(p.offset + Time.time * p.speed, 1f);
