@@ -16,7 +16,7 @@ using UnityEngine.UI;
 namespace CuuCung.CampaignView
 {
     /// <summary>
-    /// Màn "Thiết lập đội hình" mở khi chọn một doanh trại trên bản đồ: sân 3x3 xếp theo hàng ngang (trên cùng là hàng trước), 3 đội hình lưu sẵn,
+    /// Màn "Thiết lập đội hình" mở khi chọn một doanh trại trên bản đồ: sân 3x3 như màn chiến đấu (trái sang phải: hàng sau, hàng giữa, hàng trước), 3 đội hình lưu sẵn,
     /// danh sách tướng có lọc theo binh chủng, xem trước quân địch và nút CHINH CHIẾN để vào trận.
     /// Bấm ô có tướng để chọn, bấm ô khác để di chuyển / đổi chỗ; bấm "Ra trận" trên thẻ tướng để đưa vào ô đang chọn
     /// (hoặc ô trống hợp nhất). Cũng kéo thả được: kéo tướng giữa các ô, kéo thẻ tướng vào ô, kéo tướng ra khỏi sân để rút.
@@ -24,7 +24,8 @@ namespace CuuCung.CampaignView
     /// </summary>
     public class FormationScreen : MonoBehaviour
     {
-        // Sân phẳng nhìn thẳng: 3 hàng ngang (trên cùng là hàng trước, gần quân địch), mỗi hàng 3 ô (khung 1344x756, y hướng xuống)
+        // Sân phẳng như màn chiến đấu: 3 cột trái sang phải là hàng sau, hàng giữa, hàng trước (quân địch ở bên phải);
+        // trong mỗi cột, col 0 ở trên, col 2 ở dưới — khớp vị trí đứng trong trận (khung 1344x756, y hướng xuống)
         static readonly Vector2 BoardCenter = new Vector2(440, 396);
         const float CellW = 176f, CellH = 128f;
         static readonly (string label, TroopType? troop)[] Filters =
@@ -143,7 +144,7 @@ namespace CuuCung.CampaignView
                 img.sprite = ScreenKit.BtnWood;
                 img.type = Image.Type.Sliced;
                 img.pixelsPerUnitMultiplier = 1.6f;
-                Center(img.rectTransform, new Vector2((c - 1) * CellW, -(r - 1) * CellH), CellW - 10, CellH - 10);
+                Center(img.rectTransform, new Vector2((1 - r) * CellW, -(c - 1) * CellH), CellW - 10, CellH - 10);
                 var o = img.gameObject.AddComponent<Outline>();
                 o.effectDistance = new Vector2(3, -3);
                 var btn = UIKit.MakeButton(img, pressEffect: false);
@@ -158,22 +159,21 @@ namespace CuuCung.CampaignView
                 cells[cell] = img;
             }
 
-            // Nhãn hàng bên trái mỗi hàng, dòng chỉ hướng quân địch phía trên sân
-            string[] rows = { "HÀNG\nTRƯỚC", "HÀNG\nGIỮA", "HÀNG\nSAU" };
-            float left = BoardCenter.x - CellW * 1.5f - 11;
+            // Nhãn trên đầu mỗi cột (trái sang phải: hàng sau, hàng giữa, hàng trước), mũi tên chỉ quân địch bên phải
+            string[] rows = { "HÀNG TRƯỚC", "HÀNG GIỮA", "HÀNG SAU" };
+            float top = BoardCenter.y - CellH * 1.5f - 11;
             for (int r = 0; r < 3; r++)
             {
                 var p = CellCenter(r, 0);
-                var plate = ScreenKit.Box("RowTag" + r, root, r == 0 ? ScreenKit.PlateRed : ScreenKit.DarkBox, left - 104, p.y - 34, 92, 68, 0.8f);
+                var plate = ScreenKit.Box("RowTag" + r, root, r == 0 ? ScreenKit.PlateRed : ScreenKit.DarkBox, p.x - 78, top - 46, 156, 38, 0.8f);
                 plate.raycastTarget = false;
-                var lb = ScreenKit.Label("Row" + r, plate.transform, rows[r], 16, ScreenKit.Gold, TextAnchor.MiddleCenter, 0, 0, 92, 68);
+                var lb = ScreenKit.Label("Row" + r, plate.transform, rows[r], 16, ScreenKit.Gold, TextAnchor.MiddleCenter, 0, 0, 156, 38);
                 lb.fontStyle = FontStyle.Bold;
             }
-            float top = BoardCenter.y - CellH * 1.5f - 11;
-            var arrow = ScreenKit.Label("Enemy", root, "« « «   HƯỚNG QUÂN ĐỊCH   » » »", 16, ScreenKit.Cream, TextAnchor.MiddleCenter,
-                BoardCenter.x - 220, top - 34, 440, 26);
-            arrow.fontStyle = FontStyle.Italic;
-            unitLayer = UIKit.Node("Units", root);
+            float right = BoardCenter.x + CellW * 1.5f + 11;
+            var arrow = ScreenKit.Label("Enemy", root, "HƯỚNG\nQUÂN\nĐỊCH\n\n» » »", 17, ScreenKit.Cream, TextAnchor.MiddleCenter,
+                right + 8, BoardCenter.y - 80, 112, 160);
+            arrow.fontStyle = FontStyle.Bold;            unitLayer = UIKit.Node("Units", root);
             UIKit.Stretch(unitLayer);
         }
 
@@ -237,7 +237,7 @@ namespace CuuCung.CampaignView
         }
 
         /// <summary>Tâm ô (hàng, cột) trên màn hình, khung 1344x756.</summary>
-        static Vector2 CellCenter(int row, int col) => BoardCenter + new Vector2((col - 1) * CellW, (row - 1) * CellH);
+        static Vector2 CellCenter(int row, int col) => BoardCenter + new Vector2((1 - row) * CellW, (col - 1) * CellH);
 
         // ---------- Làm mới ----------
 
