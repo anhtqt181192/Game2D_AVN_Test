@@ -65,7 +65,7 @@ namespace CuuCung.Systems
                 return stage.enemies.Where(e => e != null && Cfg.General(e.generalId) != null).ToList();
 
             int index = Math.Max(0, Cfg.StageIndex(stage.id));
-            bool boss = stage.id.EndsWith("-5");
+            bool boss = Campaign.IsBoss(stage);
             int count = Mathf.Clamp(2 + stage.chapter, 3, 5);
             var pool = Cfg.generals;
             var picked = new List<GeneralData>();

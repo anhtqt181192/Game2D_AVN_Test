@@ -62,7 +62,29 @@ namespace CuuCung.Systems
         // ---------- Chương ----------
         public static int ChapterCount => Cfg.stages.Length == 0 ? 0 : Cfg.stages.Max(s => s.chapter);
         public static List<StageDef> StagesOf(int chapter) => Cfg.stages.Where(s => s.chapter == chapter).ToList();
-        public static string ChapterName(int chapter) => StagesOf(chapter).FirstOrDefault()?.chapterName ?? "";
+        public static string ChapterName(int chapter) =>
+            Cfg.Chapter(chapter)?.name is string n && n.Length > 0 ? n : StagesOf(chapter).FirstOrDefault()?.chapterName ?? "";
+
+        /// <summary>Ải cuối mỗi chương là ải BOSS (thành lớn trên bản đồ).</summary>
+        public static bool IsBoss(StageDef st)
+        {
+            if (st == null) return false;
+            var list = StagesOf(st.chapter);
+            return list.Count > 0 && list[list.Count - 1].id == st.id;
+        }
+
+        public static int IndexInChapter(StageDef st) => st == null ? -1 : StagesOf(st.chapter).FindIndex(s => s.id == st.id);
+
+        /// <summary>Tâm doanh trại của ải trên bản đồ chương (khung 1344x756); config thiếu thì xếp theo đường chéo.</summary>
+        public static UnityEngine.Vector2 NodeOf(StageDef st)
+        {
+            int i = IndexInChapter(st);
+            var ch = Cfg.Chapter(st.chapter);
+            if (ch != null && i >= 0 && i < ch.nodes.Length) return new UnityEngine.Vector2(ch.nodes[i].x, ch.nodes[i].y);
+            return new UnityEngine.Vector2(150 + 110 * i, 600 - 40 * i);
+        }
+
+        public static string MapOf(int chapter) => Cfg.Chapter(chapter)?.map is string m && m.Length > 0 ? m : "Campaign/map";
         public static bool ChapterUnlocked(int chapter) => StagesOf(chapter).Any(IsUnlocked);
         public static int ChapterStars(int chapter) => StagesOf(chapter).Sum(s => StarsOf(s.id));
         public static int ChapterCleared(int chapter) => StagesOf(chapter).Count(IsCleared);

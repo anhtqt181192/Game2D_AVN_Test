@@ -88,6 +88,15 @@ namespace CuuCung.Core
         public static Sprite Parchment => Sliced("UI2/box-tooltip", 26, 26, 26, 26);
         public static Sprite Scroll => Sliced("Campaign/scroll", 34, 10, 34, 10);
 
+        // Nút cắt từ bảng 04 (gỗ, đỏ, vàng, tab nhỏ)
+        public static Sprite BtnWood => Sliced("Buttons/btn-wood", 46, 40, 46, 40);
+        public static Sprite BtnWoodActive => Sliced("Buttons/btn-wood-active", 48, 42, 48, 42);
+        public static Sprite BtnRed => Sliced("Buttons/btn-red", 48, 38, 48, 38);
+        public static Sprite BtnGold => Sliced("Buttons/btn-gold", 52, 42, 52, 42);
+        public static Sprite BtnBronze => Sliced("Buttons/btn-bronze-active", 50, 42, 50, 42);
+        public static Sprite Tab => Sliced("Buttons/tab-small", 24, 22, 24, 22);
+        public static Sprite TabActive => Sliced("Buttons/tab-small-active", 24, 22, 24, 22);
+
         public static Text Label(string name, Transform parent, string text, int size, Color color, TextAnchor align,
             float x, float y, float w, float h, bool shadow = true)
         {
@@ -107,7 +116,9 @@ namespace CuuCung.Core
         public static Button TextButton(string name, Transform parent, string text, float x, float y, float w, float h,
             UnityAction onClick, int fontSize = 20, Sprite sprite = null)
         {
-            var img = Box(name, parent, sprite ?? PlateRed, x, y, w, h, Mathf.Clamp(h / 58f, 0.5f, 1.2f));
+            var sp = sprite ?? PlateRed;
+            float srcH = sp != null ? sp.rect.height : 58f;
+            var img = Box(name, parent, sp, x, y, w, h, Mathf.Clamp(h / srcH, 0.3f, 1.2f));
             var btn = UIKit.MakeButton(img);
             var label = Label("Text", img.transform, text, fontSize, Cream, TextAnchor.MiddleCenter, 0, 0, w, h);
             UIKit.Stretch(label.rectTransform, 14, 2, 14, 4);

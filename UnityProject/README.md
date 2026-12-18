@@ -30,7 +30,8 @@ Assets/_Game/
   Scripts/Battle          Formation (lưới 3x3, tối đa 5 đạo quân), BattleRules (sát thương, +30% khắc chế, Nộ 25/15/100, vùng kỹ năng),
                           BattleModel + BattleSimulator (mô phỏng cả trận ra danh sách sự kiện, cùng seed thì ra cùng trận)
   Scripts/BattleView      BattleScreen (phát lại sự kiện, x1/x2, tạm dừng, bỏ qua, kết quả), UnitView (tướng, thanh máu/Nộ, trạng thái)
-  Scripts/Campaign        CampaignScreen (bản đồ, nốt ải, bảng thông tin, Chiến Báo), FormationPanel (xếp lưới 3x3)
+  Scripts/Campaign        CampaignScreen (bản đồ, doanh trại, Chiến Báo), FormationScreen (Thiết lập đội hình, Chinh Chiến)
+  Resources/Buttons       khung nút gỗ / đỏ / vàng / tab cắt từ bảng 04
   Scripts/Editor          tự đặt ảnh thành Sprite, cài đặt project, menu "Cửu Cung"
 ```
 
@@ -39,18 +40,20 @@ Assets/_Game/
 - Khung hình khoá cứng 16:9 (1344x756): `AspectLock` trên Main Camera thêm viền đen khi cửa sổ rộng hoặc cao hơn, Canvas ở chế độ *Screen Space - Camera* nên UI không bị kéo giãn. Bản build chạy cửa sổ 1344x756, không cho kéo giãn cửa sổ.
 - Toạ độ từng thành phần lấy đúng theo `index.html` (gốc trên-trái, đơn vị px của khung 1344x756).
 - Khi Play, nếu scene chưa có UI thì `HomeScreen` tự dựng. Muốn kéo thả chỉnh vị trí trong Editor: menu **Cửu Cung → Dựng UI Trang chủ vào Scene**, rồi lưu scene. Từ đó UI là GameObject thật, sửa được trong Inspector (câu thông báo của mỗi nút nằm ở component `HomeAction`).
-- Nút **Xuất Chinh** đánh ải hiện tại rồi mở scene `Battle` để xem trận; bấm vào bảng **Vượt Ải** (phần trên nút) để mở bản đồ `Campaign`.
+- Nút **Xuất Chinh** và bảng **Vượt Ải** mở bản đồ `Campaign`; trận chỉ bắt đầu khi bấm **CHINH CHIẾN** trong màn Thiết lập đội hình.
 
 ## Vượt Ải và Chiến Báo
 
-- **Bản đồ** (`Campaign`): mỗi chương 5 ải trên nền bảng 08; nốt ải có 3 trạng thái (khoá / đang đánh / đã qua), ải 5 của chương là ải BOSS, dưới nốt hiện số sao đã đạt. Nút « » đổi chương (chương sau mở khi qua hết chương trước), thanh tiến độ đếm ải và sao của chương.
-- **Bảng ải**: tên quân địch, Lực Chiến địch / ta, Lương Thảo tiêu hao, thưởng, thưởng lần đầu, thành tích. **Bố Trận** mở lưới 3x3 (hàng tiền bên phải) để thêm, đổi chỗ, rút tướng hoặc **Tự xếp** 5 tướng mạnh nhất. **XUẤT CHINH** đánh ải đang chọn (đánh lại ải cũ để lấy thêm sao được).
+- **Luồng chơi**: Trang chủ bấm **XUẤT CHINH** (hoặc bảng Vượt Ải) » **bản đồ Vượt Ải** » bấm một doanh trại » màn **Thiết lập đội hình** » **CHINH CHIẾN** mới vào trận » xong trận bấm **Về bản đồ**.
+- **Bản đồ** (`Campaign`): mỗi chương 10 ải nằm đúng trên 10 doanh trại vẽ sẵn trong bảng 08, theo con đường; thành lớn trên cao là ải BOSS (ải cuối chương). Doanh trại chưa mở bị phủ tối + ổ khoá, ải đang tới sáng nhấp nháy có Quan Vũ đứng cạnh, ải đã qua có dấu tích và số sao; biển tên ghi số ải + tên ải. Nút « » đổi chương (chương sau mở khi qua hết chương trước), thanh tiến độ đếm ải và sao. Vị trí doanh trại nằm trong mục `chapters` của `game-config.json` (mỗi chương một ảnh `map` và 10 điểm `nodes`), muốn đổi bản đồ chỉ cần sửa ở đó.
+- **Thiết lập đội hình** (theo ảnh mẫu `assets/sheets/ref/thiet-lap-doi-hinh-mockup.png`): sân 3x3 nhìn nghiêng (hàng trước phía quân địch), Tổng Lực Chiến, Đã ra trận x/5, **3 đội hình lưu sẵn** (« Đội hình 1/3 »), danh sách tướng lọc theo Tất cả / Bộ / Kỵ / Cung / Thương / Mưu (thẻ có sao, cấp, binh chủng, trạng thái Đã ra trận; tướng chưa chiêu mộ hiện mờ). Bấm ô có tướng để chọn rồi bấm ô khác để đổi chỗ, nút **Rút** để rút; **Ra trận** trên thẻ đưa tướng vào ô đang chọn (hoặc ô hợp nhất: Bộ / Thương / Kỵ đứng trước, Cung / Mưu đứng sau). **Xếp nhanh**, **Xóa đội hình**, **Lưu đội hình**; góc dưới trái xem trước quân địch, Lực Chiến hai bên và phần thưởng. Tối đa 5 đạo quân.
+- Dữ liệu lưu lên phiên bản 2 (10 ải mỗi chương, 3 đội hình): dữ liệu cũ của bản trước được làm mới, bắt đầu lại ở ải 4-10.
 - **Trận đánh** do `BattleSimulator` tính trọn trước khi phát: thứ tự theo Tốc độ, Cung nhắm quân yếu máu nhất, Kỵ đánh cùng cột, quân khác đánh hàng tiền; khắc chế +30%, bạo kích, né, Bộ Binh giảm sát thương tầm xa, Thương Binh phản đòn; Nộ đầy thì tung kỹ năng theo vùng (cột, hàng, chữ thập, xuyên cột, toàn lưới, buff toàn quân) kèm hiệu ứng: choáng, trúng độc, câm lặng, tăng công / thủ / tốc. Tối đa 20 hiệp, hết hiệp chưa phân thắng bại thì tính thua.
 - **Sao**: 3 sao nếu không mất tướng nào, 2 sao nếu mất 1, còn lại 1 sao. Thua được hoàn một nửa Lương Thảo.
 - **Màn chiến đấu**: thanh máu, thanh Nộ, chữ bay sát thương / bạo kích / né / hồi máu, icon trạng thái, cắt cảnh tên kỹ năng Nộ, nhật ký 5 dòng gần nhất; nút Tốc độ x1/x2, Tạm dừng, Bỏ qua, Nhật ký, Rời trận.
 - **Chiến Báo**: bảng kết quả (thắng / thua, sao, phần thưởng, bảng sát thương, chịu đòn, hồi máu, hạ gục, số lần dùng Nộ của từng tướng, MVP). 20 trận gần nhất được lưu lại (chỉ lưu seed + đội hình, rất nhẹ); nút **Chiến Báo** trên bản đồ mở danh sách, **Xem lại** phát lại đúng trận đã đánh.
-- **Số liệu trận** nằm trong mục `battle` của `game-config.json` (tỉ lệ bạo kích, né, độc, phản đòn, `enemyStatScale` để chỉnh độ khó...). Mỗi tướng có `rageEffect`, `effectChance`, `effectTurns` cho hiệu ứng của kỹ năng Nộ; mỗi ải có thể ghi `enemies` để đặt đội hình địch cố định (ải 4-4, 4-5 đã có Lữ Bố trấn giữ), không ghi thì game tự tạo đội hình theo Lực Chiến địch.
-- Menu **Cửu Cung → Dữ liệu → Thử cân bằng trận**: đánh thử mỗi ải 200 lần bằng đội hình khởi đầu, in tỉ lệ thắng ra Console (không đụng tới dữ liệu lưu). Với đội khởi đầu (Lực Chiến 150.256): chương 1–4 ải 4-3 thắng gần chắc, 4-4 khoảng 45%, BOSS 4-5 khoảng 57%, chương 5 phải nâng cấp mới qua.
+- **Số liệu trận** nằm trong mục `battle` của `game-config.json` (tỉ lệ bạo kích, né, độc, phản đòn, `enemyStatScale` để chỉnh độ khó...). Mỗi tướng có `rageEffect`, `effectChance`, `effectTurns` cho hiệu ứng của kỹ năng Nộ; mỗi ải có thể ghi `enemies` để đặt đội hình địch cố định (ải 4-8, 4-10 đã có Lữ Bố trấn giữ), không ghi thì game tự tạo đội hình theo Lực Chiến địch.
+- Menu **Cửu Cung → Dữ liệu → Thử cân bằng trận**: đánh thử mỗi ải 200 lần bằng đội hình khởi đầu, in tỉ lệ thắng ra Console (không đụng tới dữ liệu lưu). Với đội khởi đầu (Lực Chiến 150.256): tới ải 4-7 thắng gần chắc, 4-8 (Tam Anh Chiến Lữ Bố) khoảng 43%, BOSS 4-10 khoảng 62%, từ 5-2 phải nâng cấp mới qua.
 
 ## Dữ liệu game
 
@@ -60,13 +63,14 @@ Assets/_Game/
 |---|---|
 | `generals` | 10 tướng: độ hiếm (3–5), binh chủng mặc định, chỉ số, kỹ năng Nộ, vùng Nộ, ảnh |
 | `items` | vật phẩm: trang bị, Binh Thư (EXP), Binh Phù (nâng binh chủng), Chiêu Mộ Lệnh, ...; `stackMax` = số lượng mỗi ô túi |
-| `stages` | 25 ải (5 chương), Lực Chiến địch, Lương Thảo tiêu hao, thưởng, thưởng KNB lần đầu |
+| `chapters` | 5 chương: tên, ảnh bản đồ, vị trí 10 doanh trại trên bản đồ |
+| `stages` | 50 ải (5 chương × 10), Lực Chiến địch, Lương Thảo tiêu hao, thưởng, thưởng KNB lần đầu, đội hình địch cố định (tuỳ chọn) |
 | `dailyQuests` | 8 nhiệm vụ hằng ngày (đăng nhập, xuất chinh, chiêu mộ, nâng tướng, nâng binh chủng, Diễn Võ, Phụ Bản, Phúc Lợi) |
 | `dailyGifts` | quà Phúc Lợi 7 ngày liên tiếp |
 | `recruit` | giá chiêu mộ 1/10 lần, tỉ lệ ra tướng 5/4/3 sao, bảo hiểm 40 lượt, tướng miễn phí |
 | `upgrade`, `power` | giá nâng tướng / binh chủng, công thức Lực Chiến |
 | `playerLevel`, `food`, `activities` | EXP lên cấp, Lương Thảo (1.200, hồi 1 điểm / 3 phút, mua bằng KNB), lượt Diễn Võ / Phụ Bản mỗi ngày |
-| `start` | trạng thái khi chơi lần đầu: Lv.28, VIP 3, 258.400 Vàng, 4.850 KNB, Quan Vũ / Triệu Vân / Gia Cát Lượng, túi 46/200, đang ở ải 4-5 |
+| `start` | trạng thái khi chơi lần đầu: Lv.28, VIP 3, 258.400 Vàng, 4.850 KNB, Quan Vũ / Triệu Vân / Gia Cát Lượng, túi 46/200, đang ở ải 4-10 (BOSS chương 4) |
 
 **Dữ liệu người chơi** là một `PlayerSave` lưu dạng JSON trong `PlayerPrefs` (khoá `CuuCung.Save`, chạy được cả trên WebGL), có số phiên bản; Lương Thảo hồi theo mốc thời gian, nhiệm vụ và lượt chơi làm mới theo ngày của máy.
 

@@ -186,6 +186,38 @@ namespace CuuCung.Systems
             return $"Đã tự xếp {best.Count} đạo quân. Lực chiến {GameState.Format(PlayerProgress.Power)}.";
         }
 
+        // ---------- Đội hình lưu sẵn (3 bộ) ----------
+        public static int ActivePreset => S.activePreset;
+        public static int PresetCount => PlayerSave.PresetCount;
+
+        static List<FormationSlot> Copy(List<FormationSlot> src) =>
+            src.Select(f => new FormationSlot { generalId = f.generalId, row = f.row, col = f.col }).ToList();
+
+        /// <summary>Lưu đội hình đang xếp vào bộ đang chọn.</summary>
+        public static string SavePreset()
+        {
+            S.presets[S.activePreset].slots = Copy(S.formation);
+            GameState.Commit();
+            return $"Đã lưu Đội hình {S.activePreset + 1} ({S.formation.Count}/{Formation.MaxSquads} đạo quân).";
+        }
+
+        /// <summary>Đổi sang bộ đội hình khác (bộ đang xếp được giữ lại vào ô của nó).</summary>
+        public static void SwitchPreset(int index)
+        {
+            index = ((index % PresetCount) + PresetCount) % PresetCount;
+            if (index == S.activePreset) return;
+            S.presets[S.activePreset].slots = Copy(S.formation);
+            S.activePreset = index;
+            S.formation = Copy(S.presets[index].slots).Where(f => Has(f.generalId)).ToList();
+            GameState.Commit();
+        }
+
+        public static void ClearFormation()
+        {
+            S.formation.Clear();
+            GameState.Commit();
+        }
+
         /// <summary>Chuyển đội hình lưu thành <see cref="Formation"/> cho màn chiến đấu.</summary>
         public static Formation BuildFormation()
         {

@@ -59,16 +59,7 @@ namespace CuuCung.Home
                     if (bubble != null) bubble.Show(a.index);
                     break;
                 case HomeActionKind.Sortie:
-                    // Đánh ngay ải đang tới; có scene Battle thì xem trận, không thì chỉ báo kết quả
-                    if (Application.CanStreamedLevelBeLoaded(BattleSceneName))
-                    {
-                        var o = Campaign.Sortie();
-                        if (!o.ok) { if (toast != null) toast.Show(o.message); break; }
-                        BattleLaunch.Set(o.result, o.report, false, BattleLaunch.HomeScene);
-                        SceneManager.LoadScene(BattleSceneName);
-                    }
-                    else if (toast != null) toast.Show(HomeCommands.Run(a));
-                    break;
+                // Xuất Chinh mở bản đồ Vượt Ải: chọn doanh trại » thiết lập đội hình » Chinh Chiến
                 case HomeActionKind.OpenCampaign:
                     if (Application.CanStreamedLevelBeLoaded(BattleLaunch.CampaignScene))
                     {

@@ -13,37 +13,33 @@ using UnityEngine.UI;
 namespace CuuCung.CampaignView
 {
     /// <summary>
-    /// Màn Vượt Ải: bản đồ chương (nền bảng 08), các nốt ải nối bằng đường chấm (khoá / đang đánh / đã qua + sao),
-    /// bảng thông tin ải, Bố Trận, Xuất Chinh và danh sách Chiến Báo.
+    /// Màn Vượt Ải: bản đồ chương (nền bảng 08), mỗi ải là một doanh trại vẽ sẵn trên bản đồ (vị trí lấy từ mục
+    /// "chapters" của game-config.json). Doanh trại khoá bị phủ tối, ải đang đánh sáng nhấp nháy, ải đã qua có sao.
+    /// Bấm doanh trại để mở màn Thiết lập đội hình rồi Chinh Chiến.
     /// </summary>
     public class CampaignScreen : MonoBehaviour
     {
         public const string CanvasName = "CampaignCanvas";
 
-        /// <summary>Tâm các nốt ải trên bản đồ (khung 1344x756), trùng các đồn vẽ sẵn trên nền.</summary>
-        static readonly Vector2[] NodeCenters =
-        {
-            new Vector2(158, 540), new Vector2(338, 456), new Vector2(702, 282), new Vector2(972, 292), new Vector2(1170, 226)
-        };
-
         RectTransform stage, mapLayer, overlay;
-        Text chapterLabel, chapterSub, foodLabel, goldLabel, progressLabel, infoTitle, infoBody;
+        Image mapImage;
+        Text chapterLabel, chapterSub, foodLabel, goldLabel, progressLabel;
         Image prevBtn, nextBtn;
         RectTransform progressFill;
         float progressWidth;
-        Button sortieButton, formationButton;
         ToastView toast;
         int chapter = 1;
-        StageDef selected;
+        StageDef focus;   // ải vừa đánh (hoặc ải đang tới) để biết mở chương nào
         float tick;
 
         void Awake()
         {
             stage = ScreenKit.BuildRoot(transform, CanvasName, "Campaign/map");
-            var pick = Campaign.Stage(BattleLaunch.SelectedStageId) ?? Campaign.Current;
-            if (pick != null) { chapter = pick.chapter; selected = pick; }
+            mapImage = stage.parent.Find("Background")?.GetComponent<Image>();
+            focus = Campaign.Stage(BattleLaunch.SelectedStageId) ?? Campaign.Current;
+            if (focus != null) chapter = focus.chapter;
             Build();
-            ShowChapter(chapter, keepSelection: true);
+            ShowChapter(chapter);
         }
 
         void OnEnable() => GameState.Changed += RefreshTexts;
@@ -84,7 +80,11 @@ namespace CuuCung.CampaignView
             HomeHud.LabelOn(bar, "Tab", 140, 12, 284, 30, TextAnchor.MiddleCenter, 13).text = "TIẾN ĐỘ CHƯƠNG";
             progressLabel = ScreenKit.Label("ProgressText", stage, "", 16, ScreenKit.Cream, TextAnchor.MiddleLeft, 618, 702, 240, 30);
 
-            BuildInfoPanel();
+            var hint = ScreenKit.Box("Hint", stage, ScreenKit.DarkBox, 878, 700, 452, 44, 0.7f);
+            hint.raycastTarget = false;
+            ScreenKit.Label("Text", hint.transform, "Chọn doanh trại để thiết lập đội hình và Chinh Chiến", 15, ScreenKit.Cream,
+                TextAnchor.MiddleCenter, 0, 0, 452, 44);
+
             overlay = UIKit.Node("Overlay", stage);
             UIKit.Stretch(overlay);
             toast = HomeScreen.BuildToast(stage);
@@ -93,30 +93,9 @@ namespace CuuCung.CampaignView
         static string Live(string name) =>
             GameAssets.GetSprite("UI/Live/" + name + "-blank", warn: false) != null ? "UI/Live/" + name + "-blank" : "UI/" + name;
 
-        void BuildInfoPanel()
-        {
-            var panel = ScreenKit.Box("StageInfo", stage, ScreenKit.DarkBox, 870, 412, 462, 334);
-            var scroll = ScreenKit.Box("Header", panel.transform, ScreenKit.Scroll, 12, 10, 438, 56);
-            infoTitle = ScreenKit.Label("Title", scroll.transform, "", 20, ScreenKit.Ink, TextAnchor.MiddleCenter, 0, 0, 438, 56, shadow: false);
-            UIKit.Stretch(infoTitle.rectTransform, 40, 6, 40, 8);
-            infoTitle.resizeTextForBestFit = true;
-            infoTitle.resizeTextMinSize = 12;
-            infoTitle.resizeTextMaxSize = 20;
-            infoTitle.fontStyle = FontStyle.Bold;
+        // ---------- Chương và doanh trại ----------
 
-            infoBody = ScreenKit.Label("Body", panel.transform, "", 16, ScreenKit.Cream, TextAnchor.UpperLeft, 24, 74, 414, 190);
-            infoBody.lineSpacing = 1.15f;
-
-            formationButton = ScreenKit.TextButton("Formation", panel.transform, "Bố Trận", 20, 268, 190, 54, ShowFormation, 20);
-            var glow = UIKit.Panel("SortieGlow", panel.transform, Color.clear);
-            UIKit.Place(glow.rectTransform, 214, 256, 236, 78);
-            glow.gameObject.AddComponent<PulseGlow>();
-            sortieButton = ScreenKit.TextButton("Sortie", panel.transform, "XUẤT CHINH", 222, 268, 220, 54, Sortie, 22);
-        }
-
-        // ---------- Chương và nốt ải ----------
-
-        void ShowChapter(int ch, bool keepSelection = false)
+        void ShowChapter(int ch)
         {
             int max = Mathf.Max(1, Campaign.ChapterCount);
             if (ch < 1 || ch > max) return;
@@ -126,11 +105,10 @@ namespace CuuCung.CampaignView
                 return;
             }
             chapter = ch;
-            if (!keepSelection || selected == null || selected.chapter != ch)
+            if (mapImage != null)
             {
-                var stages = Campaign.StagesOf(ch);
-                selected = stages.FirstOrDefault(s => Campaign.IsUnlocked(s) && !Campaign.IsCleared(s))
-                           ?? stages.LastOrDefault(Campaign.IsUnlocked) ?? stages.FirstOrDefault();
+                var sp = GameAssets.GetSprite(Campaign.MapOf(ch), warn: false);
+                if (sp != null) mapImage.sprite = sp;
             }
             BuildNodes();
             RefreshTexts();
@@ -140,126 +118,113 @@ namespace CuuCung.CampaignView
         {
             foreach (Transform c in mapLayer) Destroy(c.gameObject);
             var stages = Campaign.StagesOf(chapter);
-            var centers = new List<Vector2>();
-            for (int i = 0; i < stages.Count; i++)
-                centers.Add(i < NodeCenters.Length ? NodeCenters[i] : NodeCenters[NodeCenters.Length - 1] + new Vector2(-60 * (i - NodeCenters.Length + 1), 80 * (i - NodeCenters.Length + 1)));
-
-            // Đường chấm giữa các ải
-            for (int i = 0; i + 1 < stages.Count; i++)
-            {
-                bool done = Campaign.IsCleared(stages[i]);
-                var a = centers[i]; var b = centers[i + 1];
-                float len = Vector2.Distance(a, b);
-                int n = Mathf.Max(2, Mathf.FloorToInt(len / 24f));
-                for (int k = 2; k < n - 1; k++)
-                {
-                    var p = Vector2.Lerp(a, b, k / (float)n);
-                    var dot = UIKit.Panel("Path", mapLayer, done ? new Color(1f, 0.86f, 0.45f, 0.95f) : new Color(0.95f, 0.9f, 0.8f, 0.6f));
-                    dot.sprite = ScreenKit.Circle;
-                    var rt = dot.rectTransform;
-                    rt.anchorMin = rt.anchorMax = new Vector2(0, 1);
-                    rt.sizeDelta = new Vector2(11, 8);
-                    rt.anchoredPosition = new Vector2(p.x, -p.y);
-                    dot.gameObject.AddComponent<Outline>().effectColor = new Color(0.3f, 0.18f, 0.08f, 0.7f);
-                }
-            }
-
-            var current = Campaign.Current;
-            for (int i = 0; i < stages.Count; i++) BuildNode(stages[i], centers[i], current);
+            // Doanh trại phía trên vẽ trước để biển tên doanh trại phía dưới đè lên
+            foreach (var st in stages.OrderBy(s => Campaign.NodeOf(s).y)) BuildNode(st);
         }
 
-        void BuildNode(StageDef st, Vector2 c, StageDef current)
+        void BuildNode(StageDef st)
         {
-            bool boss = st.id.EndsWith("-5");
+            var c = Campaign.NodeOf(st);
+            bool boss = Campaign.IsBoss(st);
             bool cleared = Campaign.IsCleared(st);
             bool unlocked = Campaign.IsUnlocked(st);
             bool isCurrent = unlocked && !cleared;
-            bool isSelected = selected != null && selected.id == st.id;
+            float w = boss ? 186 : 112, h = boss ? 140 : 88;
 
             var root = UIKit.Node("Stage " + st.id, mapLayer);
             root.anchorMin = root.anchorMax = new Vector2(0, 1);
             root.pivot = new Vector2(0.5f, 0.5f);
             root.anchoredPosition = new Vector2(c.x, -c.y);
-            root.sizeDelta = new Vector2(boss ? 200 : 140, boss ? 170 : 130);
+            root.sizeDelta = new Vector2(w, h);
 
-            if (isSelected)
-            {
-                var ring = UIKit.Panel("Selected", root, Color.clear);
-                var rr = ring.rectTransform;
-                rr.anchorMin = rr.anchorMax = new Vector2(0.5f, 0.5f);
-                rr.sizeDelta = new Vector2(boss ? 230 : 170, boss ? 110 : 80);
-                rr.anchoredPosition = new Vector2(0, -(boss ? 40 : 32));
-                ring.gameObject.AddComponent<PulseGlow>();
-            }
-
-            string sprite = boss
-                ? (unlocked ? "Campaign/boss-active" : "Campaign/boss-locked")
-                : (cleared ? "Campaign/node-cleared" : isCurrent ? "Campaign/node-current" : "Campaign/node-locked");
-            float w = boss ? (unlocked ? 190f : 170f) : (isCurrent ? 92f : 124f);
-            var img = ScreenKit.PictureCentered("Node", root, sprite, root.sizeDelta.x / 2f, root.sizeDelta.y / 2f, w);
-            var rt = img.rectTransform;
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = Vector2.zero;
-            var btn = UIKit.MakeButton(img);
+            // Vùng bấm phủ lên doanh trại vẽ sẵn trên bản đồ
+            var hit = UIKit.Panel("Hit", root, Color.clear, raycast: true);
+            UIKit.Stretch(hit.rectTransform, -6, -6, -6, -6);
+            var btn = UIKit.MakeButton(hit);
             var stageRef = st;
-            btn.onClick.AddListener(() => Select(stageRef));
-            if (!unlocked) img.color = new Color(0.82f, 0.8f, 0.78f, 1f);
-            if (boss && cleared)
+            btn.onClick.AddListener(() => OpenStage(stageRef));
+
+            if (!unlocked)
             {
-                var check = ScreenKit.PictureCentered("Check", root, "Campaign/check", root.sizeDelta.x / 2f + 60, root.sizeDelta.y / 2f + 40, 44);
-                check.rectTransform.anchorMin = check.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-                check.rectTransform.anchoredPosition = new Vector2(62, -36);
+                // Phủ tối doanh trại chưa mở + ổ khoá
+                var shade = UIKit.Panel("Shade", root, new Color(0.04f, 0.03f, 0.05f, 0.78f));
+                shade.sprite = ScreenKit.SoftDot;
+                Center(shade.rectTransform, Vector2.zero, w * 1.35f, h * 1.25f);
+                var lockIcon = ScreenKit.PictureCentered("Lock", root, "Campaign/lock", 0, 0, boss ? 48 : 36);
+                Center(lockIcon.rectTransform, new Vector2(0, boss ? 6 : 4), boss ? 48 : 36, boss ? 55 : 42);
+                lockIcon.preserveAspect = true;
             }
             if (isCurrent)
             {
-                img.gameObject.AddComponent<Bobbing>().amplitude = 4f;
-                var marker = UIKit.Picture("Lord", root, "Campaign/mini-quanvu", 0, 0, 54);
+                var glow = UIKit.Panel("Glow", root, Color.clear);
+                Center(glow.rectTransform, new Vector2(0, -h * 0.18f), w * 1.5f, h * 0.95f);
+                glow.transform.SetAsFirstSibling();
+                glow.gameObject.AddComponent<PulseGlow>();
+                var marker = UIKit.Picture("Lord", root, "Campaign/mini-quanvu", 0, 0, 52);
                 var mr = marker.rectTransform;
                 mr.anchorMin = mr.anchorMax = new Vector2(0.5f, 0.5f);
                 mr.pivot = new Vector2(0.5f, 0f);
-                mr.anchoredPosition = new Vector2(boss ? -104 : -66, -40);
+                mr.anchoredPosition = new Vector2(-w * 0.5f - 8, -h * 0.35f);
                 var bob = marker.gameObject.AddComponent<Bobbing>();
                 bob.amplitude = 6f; bob.period = 1.4f;
             }
+            if (cleared)
+            {
+                var check = ScreenKit.PictureCentered("Check", root, "Campaign/check", 0, 0, 34);
+                Center(check.rectTransform, new Vector2(w * 0.42f, h * 0.18f), 34, 35);
+                check.preserveAspect = true;
+            }
 
-            // Biển tên ải + sao
-            var plate = UIKit.Panel("Plate", root, new Color(0.17f, 0.09f, 0.04f, 0.88f));
+            // Biển tên: "4-3 · Ôn Tửu Trảm Hoa Hùng"
+            var plate = ScreenKit.Box("Plate", root, boss ? ScreenKit.PlateRed : ScreenKit.DarkBox, 0, 0, 10, 10, 0.55f);
+            plate.raycastTarget = false;
             var pr = plate.rectTransform;
             pr.anchorMin = pr.anchorMax = new Vector2(0.5f, 0f);
             pr.pivot = new Vector2(0.5f, 1f);
-            pr.sizeDelta = new Vector2(boss ? 96 : 70, 24);
-            pr.anchoredPosition = new Vector2(0, boss ? 8 : 4);
-            plate.gameObject.AddComponent<Outline>().effectColor = new Color(0.85f, 0.65f, 0.33f, 0.9f);
-            var label = UIKit.Label("Id", plate.transform, boss ? $"{st.id} · BOSS" : st.id, 15, unlocked ? ScreenKit.Gold : new Color(0.75f, 0.72f, 0.68f));
-            UIKit.Stretch(label.rectTransform);
+            string plateText = $"{st.id} · {st.displayName}{(boss ? " · BOSS" : "")}";
+            float plateW = Mathf.Clamp(plateText.Length * (boss ? 7.6f : 6.9f) + (boss ? 56 : 22), 110, 300);
+            pr.sizeDelta = new Vector2(plateW, boss ? 34 : 28);
+            pr.anchoredPosition = new Vector2(0, boss ? 14 : 6);
+            var label = ScreenKit.Label("Name", plate.transform,
+                $"<color=#f8d27a>{st.id}</color> · {st.displayName}{(boss ? " · BOSS" : "")}", boss ? 15 : 13,
+                unlocked ? ScreenKit.Cream : new Color(0.72f, 0.68f, 0.64f), TextAnchor.MiddleCenter, 0, 0, plateW, 28);
+            UIKit.Stretch(label.rectTransform, boss ? 26 : 8, 1, boss ? 26 : 8, 2);
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
 
             if (cleared)
             {
                 int stars = Campaign.StarsOf(st.id);
                 for (int s = 0; s < 3; s++)
                 {
-                    var star = UIKit.Panel("Star" + s, root, s < stars ? Color.white : new Color(0.2f, 0.15f, 0.1f, 0.55f));
+                    var star = UIKit.Panel("Star" + s, root, s < stars ? Color.white : new Color(0.2f, 0.15f, 0.1f, 0.6f));
                     star.sprite = GameAssets.GetSprite("Campaign/star");
                     var sr = star.rectTransform;
                     sr.anchorMin = sr.anchorMax = new Vector2(0.5f, 0f);
                     sr.pivot = new Vector2(0.5f, 1f);
                     sr.sizeDelta = new Vector2(20, 20);
-                    sr.anchoredPosition = new Vector2((s - 1) * 21, boss ? -18 : -22);
+                    sr.anchoredPosition = new Vector2((s - 1) * 21, (boss ? 14 : 6) - (boss ? 34 : 28) - 1);
                 }
             }
         }
 
-        void Select(StageDef st)
+        static void Center(RectTransform rt, Vector2 pos, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(w, h);
+            rt.anchoredPosition = pos;
+        }
+
+        void OpenStage(StageDef st)
         {
             if (!Campaign.IsUnlocked(st))
             {
                 toast.Show($"Ải {st.id} chưa mở. Hãy vượt ải trước đó.");
                 return;
             }
-            selected = st;
+            focus = st;
             BattleLaunch.SelectedStageId = st.id;
-            BuildNodes();
-            RefreshTexts();
+            FormationScreen.Open(overlay, st, toast, () => { BuildNodes(); RefreshTexts(); });
         }
 
         // ---------- Chữ, số liệu ----------
@@ -279,25 +244,6 @@ namespace CuuCung.CampaignView
             int cleared = Campaign.ChapterCleared(chapter);
             progressFill.sizeDelta = new Vector2(progressWidth * (stages.Count == 0 ? 0 : cleared / (float)stages.Count), progressFill.sizeDelta.y);
             progressLabel.text = $"{cleared}/{stages.Count} ải  ·  {Campaign.ChapterStars(chapter)}/{stages.Count * 3} sao";
-
-            if (selected == null)
-            {
-                infoTitle.text = "";
-                infoBody.text = "Chưa có ải.";
-                return;
-            }
-            var st = selected;
-            infoTitle.text = $"Ải {st.id}: {st.displayName}";
-            int mine = PlayerProgress.Power;
-            string mineColor = mine >= st.enemyPower ? "#9fe07a" : mine >= st.enemyPower * 0.85f ? "#ffd27a" : "#ff8a6a";
-            string first = Campaign.IsCleared(st)
-                ? $"Thành tích: <color=#f8d27a>{Campaign.StarsOf(st.id)}/3 sao</color>"
-                : st.firstClearIngot > 0 ? $"Lần đầu: <color=#f8d27a>+{st.firstClearIngot} Kim Nguyên Bảo</color>" : "";
-            infoBody.text =
-                $"Quân địch: <color=#ffb89a>{Battles.EnemyNames(st)}</color>\n" +
-                $"Lực chiến địch: <b><color=#ff9b7a>{GameState.Format(st.enemyPower)}</color></b>   Ta: <b><color={mineColor}>{GameState.Format(mine)}</color></b>\n" +
-                $"Tiêu hao: {st.foodCost} Lương Thảo  ·  Đội hình {Roster.FormationCount}/{Formation.MaxSquads}\n" +
-                $"Thưởng: {Campaign.RewardPreview(st)}\n" + first;
         }
 
         static void SetEnabled(Image img, bool on)
@@ -310,33 +256,9 @@ namespace CuuCung.CampaignView
 
         // ---------- Hành động ----------
 
-        void Sortie()
-        {
-            if (selected == null) return;
-            var o = Campaign.Fight(selected.id);
-            if (!o.ok)
-            {
-                toast.Show(o.message);
-                return;
-            }
-            BattleLaunch.SelectedStageId = selected.id;
-            BattleLaunch.Set(o.result, o.report, false, BattleLaunch.CampaignScene);
-            if (Application.CanStreamedLevelBeLoaded(BattleLaunch.BattleScene)) SceneManager.LoadScene(BattleLaunch.BattleScene);
-            else
-            {
-                toast.Show(o.message);
-                ShowChapter(chapter, keepSelection: true);
-            }
-        }
-
         void GoHome()
         {
             if (Application.CanStreamedLevelBeLoaded(BattleLaunch.HomeScene)) SceneManager.LoadScene(BattleLaunch.HomeScene);
-        }
-
-        void ShowFormation()
-        {
-            FormationPanel.Open(overlay, toast, () => { BuildNodes(); RefreshTexts(); });
         }
 
         void ShowReports()

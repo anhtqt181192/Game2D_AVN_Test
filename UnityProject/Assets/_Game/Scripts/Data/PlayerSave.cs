@@ -19,6 +19,9 @@ namespace CuuCung.Data
 
     [Serializable] public class TroopLevel { public string troop; public int level = 1; }
     [Serializable] public class FormationSlot { public string generalId; public int row; public int col; }
+
+    /// <summary>Một đội hình lưu sẵn (màn Thiết lập đội hình có 3 đội hình để chuyển qua lại).</summary>
+    [Serializable] public class FormationPreset { public List<FormationSlot> slots = new List<FormationSlot>(); }
     [Serializable] public class ItemStack { public string itemId; public int count; }
     [Serializable] public class StageStars { public string stageId; public int stars; }
     [Serializable] public class QuestProgress { public string questId; public int progress; public bool claimed; }
@@ -82,7 +85,9 @@ namespace CuuCung.Data
     [Serializable]
     public class PlayerSave
     {
-        public const int CurrentVersion = 1;
+        // 2: Vượt Ải 10 ải mỗi chương, 3 đội hình lưu sẵn (dữ liệu bản 1 được làm mới)
+        public const int CurrentVersion = 2;
+        public const int PresetCount = 3;
 
         public int version = CurrentVersion;
         public long createdUnix;
@@ -104,7 +109,9 @@ namespace CuuCung.Data
         // Tướng, binh chủng, đội hình
         public List<OwnedGeneral> generals = new List<OwnedGeneral>();
         public List<TroopLevel> troops = new List<TroopLevel>();
-        public List<FormationSlot> formation = new List<FormationSlot>();
+        public List<FormationSlot> formation = new List<FormationSlot>();   // đội hình đang dùng để ra trận
+        public List<FormationPreset> presets = new List<FormationPreset>();
+        public int activePreset;
 
         // Túi đồ
         public int bagCapacity = 200;
@@ -137,6 +144,12 @@ namespace CuuCung.Data
             generals ??= new List<OwnedGeneral>();
             troops ??= new List<TroopLevel>();
             formation ??= new List<FormationSlot>();
+            presets ??= new List<FormationPreset>();
+            while (presets.Count < PresetCount) presets.Add(new FormationPreset());
+            foreach (var p in presets) p.slots ??= new List<FormationSlot>();
+            activePreset = Math.Max(0, Math.Min(PresetCount - 1, activePreset));
+            if (presets[activePreset].slots.Count == 0 && formation.Count > 0)
+                foreach (var f in formation) presets[activePreset].slots.Add(new FormationSlot { generalId = f.generalId, row = f.row, col = f.col });
             items ??= new List<ItemStack>();
             stageStars ??= new List<StageStars>();
             daily ??= new DailySave();

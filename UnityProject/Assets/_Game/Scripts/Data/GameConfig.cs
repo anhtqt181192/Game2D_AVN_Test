@@ -43,6 +43,18 @@ namespace CuuCung.Data
         public EnemySlot[] enemies;  // đội hình địch; bỏ trống thì game tự tạo theo chương và Lực Chiến địch
     }
 
+    /// <summary>Một chương trên bản đồ Vượt Ải: ảnh nền và tâm các doanh trại (khung 1344x756) theo thứ tự ải.</summary>
+    [Serializable]
+    public class CampaignChapter
+    {
+        public int chapter;
+        public string name;
+        public string map = "Campaign/map";
+        public MapPoint[] nodes;
+    }
+
+    [Serializable] public class MapPoint { public float x; public float y; }
+
     /// <summary>Một đạo quân địch trong ải. weight = tỉ trọng Lực Chiến (tướng chủ ải nên để 1.5–2).</summary>
     [Serializable]
     public class EnemySlot
@@ -199,6 +211,7 @@ namespace CuuCung.Data
         public int version;
         public GeneralData[] generals;
         public ItemDef[] items;
+        public CampaignChapter[] chapters;
         public StageDef[] stages;
         public QuestDef[] dailyQuests;
         public DailyGiftDef[] dailyGifts;
@@ -253,6 +266,8 @@ namespace CuuCung.Data
             generals ??= new GeneralData[0];
             items ??= new ItemDef[0];
             stages ??= new StageDef[0];
+            chapters ??= new CampaignChapter[0];
+            foreach (var ch in chapters) if (ch != null) ch.nodes ??= new MapPoint[0];
             dailyQuests ??= new QuestDef[0];
             dailyGifts ??= new DailyGiftDef[0];
             recruit ??= new RecruitConfig();
@@ -278,6 +293,7 @@ namespace CuuCung.Data
         public ItemDef Item(string id) => id != null && itemById.TryGetValue(id, out var i) ? i : null;
 
         public int StageIndex(string stageId) => Array.FindIndex(stages, s => s.id == stageId);
+        public CampaignChapter Chapter(int chapter) => Array.Find(chapters, c => c != null && c.chapter == chapter);
         public QuestDef Quest(string id) => Array.Find(dailyQuests, q => q.id == id);
     }
 }
