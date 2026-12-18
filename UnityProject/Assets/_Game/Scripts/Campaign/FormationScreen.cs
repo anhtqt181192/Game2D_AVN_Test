@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using CuuCung.Battle;
@@ -8,26 +9,24 @@ using CuuCung.Data;
 using CuuCung.Home;
 using CuuCung.Systems;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace CuuCung.CampaignView
 {
     /// <summary>
-    /// Màn "Thiết lập đội hình" mở khi chọn một doanh trại trên bản đồ: sân 3x3 nhìn nghiêng, 3 đội hình lưu sẵn,
+    /// Màn "Thiết lập đội hình" mở khi chọn một doanh trại trên bản đồ: sân 3x3 xếp theo hàng ngang (trên cùng là hàng trước), 3 đội hình lưu sẵn,
     /// danh sách tướng có lọc theo binh chủng, xem trước quân địch và nút CHINH CHIẾN để vào trận.
     /// Bấm ô có tướng để chọn, bấm ô khác để di chuyển / đổi chỗ; bấm "Ra trận" trên thẻ tướng để đưa vào ô đang chọn
-    /// (hoặc ô trống hợp nhất). Tối đa 5 đạo quân.
+    /// (hoặc ô trống hợp nhất). Cũng kéo thả được: kéo tướng giữa các ô, kéo thẻ tướng vào ô, kéo tướng ra khỏi sân để rút.
+    /// Tối đa 5 đạo quân.
     /// </summary>
     public class FormationScreen : MonoBehaviour
     {
-        // Sân nhìn nghiêng: tâm sân và hai trục (khung 1344x756, y hướng xuống)
-        static readonly Vector2 BoardCenter = new Vector2(404, 420);
-        const float CellSide = 150f;                         // cạnh ô vuông trước khi xoay 45° và ép dẹt
-        const float Squash = 0.575f;
-        static readonly Vector2 LaneAxis = new Vector2(106, 61);   // cột (dải) +1: xuống phải
-        static readonly Vector2 DepthAxis = new Vector2(-106, 61); // hàng +1 (về sau): xuống trái
-
+        // Sân phẳng nhìn thẳng: 3 hàng ngang (trên cùng là hàng trước, gần quân địch), mỗi hàng 3 ô (khung 1344x756, y hướng xuống)
+        static readonly Vector2 BoardCenter = new Vector2(440, 396);
+        const float CellW = 176f, CellH = 128f;
         static readonly (string label, TroopType? troop)[] Filters =
         {
             ("Tất cả", null), ("Bộ", TroopType.BoBinh), ("Kỵ", TroopType.KyBinh), ("Cung", TroopType.CungBinh),
@@ -37,9 +36,19 @@ namespace CuuCung.CampaignView
         StageDef stageDef;
         ToastView toast;
         Action onClosed;
-        RectTransform root, unitLayer, cellLayer, listContent, filterRow;
-        Text powerLabel, countLabel, presetLabel, enemyLabel, listTitle, costLabel;
+        RectTransform root, unitLayer, cellLayer, listContent, filterRow, dragLayer;
+        Text powerLabel, countLabel, presetLabel, enemyLabel, listTitle, costLabel, unsavedLabel;
+        readonly Dictionary<string, UnitView> viewsById = new Dictionary<string, UnitView>();
+        bool dirty;
+
+        // Đang kéo
+        RectTransform ghost;
+        CanvasGroup dimmed;
+        string dragId;
+        int dragFromCell = -1;
+        int hoverCell = -1;
         readonly Image[] cells = new Image[9];
+        readonly Image[] glows = new Image[9];
         int selectedCell = -1;
         int filter;
 
@@ -71,6 +80,8 @@ namespace CuuCung.CampaignView
             BuildBoard();
             BuildRoster();
             BuildFooter();
+            dragLayer = UIKit.Node("DragLayer", root);
+            UIKit.Stretch(dragLayer);
             Refresh();
         }
 
@@ -111,52 +122,57 @@ namespace CuuCung.CampaignView
             var tag = ScreenKit.Box("BoardTag", root, ScreenKit.DarkBox, 0, 142, 186, 40, 0.7f);
             ScreenKit.Label("Text", tag.transform, "SÂN TRẬN 3x3", 17, ScreenKit.Gold, TextAnchor.MiddleCenter, 0, 0, 186, 40);
 
-            // Ô vuông xoay 45° rồi ép dẹt để thành sân nhìn nghiêng
-            var squash = UIKit.Node("Board", root);
-            squash.anchorMin = squash.anchorMax = new Vector2(0, 1);
-            squash.pivot = new Vector2(0.5f, 0.5f);
-            squash.anchoredPosition = new Vector2(BoardCenter.x, -BoardCenter.y);
-            squash.sizeDelta = Vector2.zero;
-            squash.localScale = new Vector3(1f, Squash, 1f);
-            var rot = UIKit.Node("Rot", squash);
-            rot.anchorMin = rot.anchorMax = new Vector2(0.5f, 0.5f);
-            rot.sizeDelta = Vector2.zero;
-            rot.localRotation = Quaternion.Euler(0, 0, 45f);
-
-            float side = CellSide * 3 + 34;
-            var edge = UIKit.Panel("Edge", rot, new Color32(0x4a, 0x2b, 0x14, 0xff));
-            Center(edge.rectTransform, Vector2.zero, side + 18, side + 18);
-            var baseImg = UIKit.Panel("Base", rot, new Color32(0x8a, 0x5a, 0x2c, 0xff));
-            Center(baseImg.rectTransform, Vector2.zero, side, side);
+            // Khung sân
+            var board = UIKit.Node("Board", root);
+            board.anchorMin = board.anchorMax = new Vector2(0, 1);
+            board.pivot = new Vector2(0.5f, 0.5f);
+            board.anchoredPosition = new Vector2(BoardCenter.x, -BoardCenter.y);
+            board.sizeDelta = Vector2.zero;
+            float bw = CellW * 3 + 22, bh = CellH * 3 + 22;
+            var edge = UIKit.Panel("Edge", board, new Color32(0x4a, 0x2b, 0x14, 0xff));
+            Center(edge.rectTransform, Vector2.zero, bw + 16, bh + 16);
+            var baseImg = UIKit.Panel("Base", board, new Color32(0x8a, 0x5a, 0x2c, 0xff));
+            Center(baseImg.rectTransform, Vector2.zero, bw, bh);
             baseImg.gameObject.AddComponent<Outline>().effectColor = new Color(0.98f, 0.8f, 0.42f, 0.9f);
 
-            cellLayer = rot;
+            cellLayer = board;
             for (int cell = 0; cell < 9; cell++)
             {
                 int r = cell / 3, c = cell % 3;
-                var img = UIKit.Panel("Cell" + cell, rot, Color.white, raycast: true);
+                var img = UIKit.Panel("Cell" + cell, board, Color.white, raycast: true);
                 img.sprite = ScreenKit.BtnWood;
                 img.type = Image.Type.Sliced;
                 img.pixelsPerUnitMultiplier = 1.6f;
-                Center(img.rectTransform, new Vector2(-(r - 1) * CellSide, -(c - 1) * CellSide), CellSide - 10, CellSide - 10);
+                Center(img.rectTransform, new Vector2((c - 1) * CellW, -(r - 1) * CellH), CellW - 10, CellH - 10);
                 var o = img.gameObject.AddComponent<Outline>();
                 o.effectDistance = new Vector2(3, -3);
                 var btn = UIKit.MakeButton(img, pressEffect: false);
                 int id = cell;
                 btn.onClick.AddListener(() => ClickCell(id));
+                var drag = img.gameObject.AddComponent<FormationDrag>();
+                drag.owner = this;
+                drag.cell = id;
+                var glow = UIKit.Panel("Glow", img.transform, Color.clear);
+                UIKit.Stretch(glow.rectTransform, 6, 6, 6, 6);
+                glows[cell] = glow;
                 cells[cell] = img;
             }
 
-            // Nhãn hàng dọc theo cạnh dưới-phải của sân, mũi tên chỉ hướng quân địch
-            string[] rows = { "HÀNG TRƯỚC", "HÀNG GIỮA", "HÀNG SAU" };
+            // Nhãn hàng bên trái mỗi hàng, dòng chỉ hướng quân địch phía trên sân
+            string[] rows = { "HÀNG\nTRƯỚC", "HÀNG\nGIỮA", "HÀNG\nSAU" };
+            float left = BoardCenter.x - CellW * 1.5f - 11;
             for (int r = 0; r < 3; r++)
             {
-                var p = BoardCenter + LaneAxis * 1.95f + DepthAxis * (r - 1);
-                ScreenKit.Label("Row" + r, root, rows[r], 16, ScreenKit.Gold, TextAnchor.MiddleLeft, p.x + 8, p.y - 4, 140, 24);
+                var p = CellCenter(r, 0);
+                var plate = ScreenKit.Box("RowTag" + r, root, r == 0 ? ScreenKit.PlateRed : ScreenKit.DarkBox, left - 104, p.y - 34, 92, 68, 0.8f);
+                plate.raycastTarget = false;
+                var lb = ScreenKit.Label("Row" + r, plate.transform, rows[r], 16, ScreenKit.Gold, TextAnchor.MiddleCenter, 0, 0, 92, 68);
+                lb.fontStyle = FontStyle.Bold;
             }
-            var arrow = ScreenKit.Label("Enemy", root, "Hướng quân địch »", 16, ScreenKit.Cream, TextAnchor.MiddleLeft, 600, 222, 220, 26);
+            float top = BoardCenter.y - CellH * 1.5f - 11;
+            var arrow = ScreenKit.Label("Enemy", root, "« « «   HƯỚNG QUÂN ĐỊCH   » » »", 16, ScreenKit.Cream, TextAnchor.MiddleCenter,
+                BoardCenter.x - 220, top - 34, 440, 26);
             arrow.fontStyle = FontStyle.Italic;
-
             unitLayer = UIKit.Node("Units", root);
             UIKit.Stretch(unitLayer);
         }
@@ -203,6 +219,7 @@ namespace CuuCung.CampaignView
             ScreenKit.TextButton("Auto", root, "XẾP NHANH", 326, 670, 170, 64, AutoArrange, 20, ScreenKit.BtnWood);
             ScreenKit.TextButton("Clear", root, "XÓA ĐỘI HÌNH", 504, 670, 170, 64, ClearAll, 18, ScreenKit.BtnRed);
             ScreenKit.TextButton("Save", root, "LƯU ĐỘI HÌNH", 682, 670, 170, 64, SavePreset, 18, ScreenKit.BtnBronze);
+            unsavedLabel = ScreenKit.Label("Unsaved", root, "Chưa lưu", 14, new Color(1f, 0.62f, 0.45f), TextAnchor.MiddleCenter, 682, 648, 170, 20);
 
             var glow = UIKit.Panel("FightGlow", root, Color.clear);
             UIKit.Place(glow.rectTransform, 874, 646, 448, 108);
@@ -220,7 +237,7 @@ namespace CuuCung.CampaignView
         }
 
         /// <summary>Tâm ô (hàng, cột) trên màn hình, khung 1344x756.</summary>
-        static Vector2 CellCenter(int row, int col) => BoardCenter + LaneAxis * (col - 1) + DepthAxis * (row - 1);
+        static Vector2 CellCenter(int row, int col) => BoardCenter + new Vector2((col - 1) * CellW, (row - 1) * CellH);
 
         // ---------- Làm mới ----------
 
@@ -232,31 +249,28 @@ namespace CuuCung.CampaignView
             countLabel.text = $"ĐÃ RA TRẬN: <b>{Roster.FormationCount}/{Formation.MaxSquads}</b>";
             presetLabel.text = $"ĐỘI HÌNH {Roster.ActivePreset + 1} / {Roster.PresetCount}";
 
-            for (int i = 0; i < 9; i++)
-            {
-                bool occupied = At(i) != null;
-                bool sel = i == selectedCell;
-                cells[i].color = sel ? new Color(1f, 0.78f, 0.32f) : occupied ? new Color(1f, 0.95f, 0.86f) : new Color(0.8f, 0.74f, 0.66f);
-                var o = cells[i].GetComponent<Outline>();
-                o.effectColor = sel ? new Color(1f, 0.95f, 0.45f, 1f) : new Color(0.98f, 0.8f, 0.42f, occupied ? 0.75f : 0.35f);
-                o.effectDistance = sel ? new Vector2(6, -6) : new Vector2(3, -3);
-            }
+            unsavedLabel.enabled = dirty;
+            PaintCells();
 
-            // Tướng trên sân (dải xa vẽ trước)
+            // Tướng trên sân (hàng dưới vẽ sau)
             foreach (Transform c in unitLayer) Destroy(c.gameObject);
+            viewsById.Clear();
             var views = new List<UnitView>();
             foreach (var u in Battles.PlayerUnits())
             {
-                var p = CellCenter(u.row, u.col) + new Vector2(0, 20);
+                var p = CellCenter(u.row, u.col) + new Vector2(0, 40);
                 var v = UnitView.Create(unitLayer, u, new Vector2(p.x, -p.y));
-                v.root.localScale = Vector3.one * 0.92f;
+                v.root.localScale = Vector3.one * 0.8f;
+                foreach (var gr in v.root.GetComponentsInChildren<Graphic>(true)) gr.raycastTarget = false;
                 views.Add(v);
+                var slot = GameState.Save.formation.Find(f => f.row == u.row && f.col == u.col);
+                if (slot != null) viewsById[slot.generalId] = v;
             }
             foreach (var v in views.OrderByDescending(v => v.root.anchoredPosition.y)) v.root.SetAsLastSibling();
             if (selectedCell >= 0 && At(selectedCell) != null)
             {
                 var p = CellCenter(selectedCell / 3, selectedCell % 3);
-                ScreenKit.TextButton("Withdraw", unitLayer, "Rút", p.x + 34, p.y + 4, 64, 34, WithdrawSelected, 15, ScreenKit.BtnRed);
+                ScreenKit.TextButton("Withdraw", unitLayer, "Rút", p.x + 26, p.y + 18, 58, 32, WithdrawSelected, 15, ScreenKit.BtnRed);
             }
 
             // Danh sách tướng
@@ -293,11 +307,56 @@ namespace CuuCung.CampaignView
             costLabel.text = $"Tiêu hao {stageDef.foodCost} Lương Thảo  (còn {GameState.Format(Economy.Food)})";
         }
 
+        /// <summary>Tô màu ô: bình thường / ô đang chọn; khi đang kéo: ô nhận được màu vàng, ô dưới con trỏ đậm, ô không nhận được màu đỏ.</summary>
+        void PaintCells()
+        {
+            bool full = dragId != null && dragFromCell < 0 && !Roster.InFormation(dragId) && Roster.FormationCount >= Formation.MaxSquads;
+            for (int i = 0; i < 9; i++)
+            {
+                bool occupied = At(i) != null;
+                Color col, edge;
+                float w;
+                if (dragId != null)
+                {
+                    bool valid = i != dragFromCell && !(full && !occupied);
+                    bool hover = i == hoverCell;
+                    if (i == dragFromCell) { col = new Color(0.72f, 0.66f, 0.6f); edge = new Color(0.98f, 0.8f, 0.42f, 0.35f); }
+                    else if (!valid) { col = hover ? new Color(0.95f, 0.4f, 0.34f) : new Color(0.86f, 0.6f, 0.55f); edge = new Color(1f, 0.3f, 0.25f, hover ? 1f : 0.6f); }
+                    else { col = hover ? new Color(1f, 0.72f, 0.22f) : new Color(1f, 0.9f, 0.6f); edge = new Color(1f, 0.92f, 0.4f, hover ? 1f : 0.75f); }
+                    w = hover ? 7 : 4;
+                }
+                else
+                {
+                    bool sel = i == selectedCell;
+                    col = sel ? new Color(1f, 0.78f, 0.32f) : occupied ? new Color(1f, 0.95f, 0.86f) : new Color(0.8f, 0.74f, 0.66f);
+                    edge = sel ? new Color(1f, 0.95f, 0.45f, 1f) : new Color(0.98f, 0.8f, 0.42f, occupied ? 0.75f : 0.35f);
+                    w = sel ? 6 : 3;
+                }
+                Color glowCol = Color.clear;
+                if (dragId != null && i != dragFromCell)
+                {
+                    bool valid = !(full && !occupied), hover = i == hoverCell;
+                    glowCol = valid ? new Color(1f, 0.82f, 0.25f, hover ? 0.55f : 0.2f) : new Color(1f, 0.2f, 0.15f, hover ? 0.55f : 0.3f);
+                }
+                glows[i].color = glowCol;
+                cells[i].color = col;
+                var o = cells[i].GetComponent<Outline>();
+                o.effectColor = edge;
+                o.effectDistance = new Vector2(w, -w);
+            }
+        }
+
         void BuildCard(GeneralData def, OwnedGeneral g)
         {
             var troop = g != null ? g.Troop(def) : def.DefaultTroop;
             Color rarity = def.rarity >= 5 ? new Color32(0x9c, 0x2a, 0x1e, 0xff) : def.rarity == 4 ? new Color32(0x5e, 0x34, 0x8a, 0xff) : new Color32(0x2a, 0x52, 0x86, 0xff);
-            var card = UIKit.Panel("Card " + def.id, listContent, Color.clear);
+            var card = UIKit.Panel("Card " + def.id, listContent, Color.clear, raycast: g != null);
+            if (g != null)
+            {
+                var drag = card.gameObject.AddComponent<FormationDrag>();
+                drag.owner = this;
+                drag.generalId = def.id;
+            }
             var frame = UIKit.Panel("Frame", card.transform, g != null ? rarity : rarity * 0.45f + new Color(0, 0, 0, 0.55f));
             UIKit.Place(frame.rectTransform, 0, 0, 144, 170);
             var o = frame.gameObject.AddComponent<Outline>();
@@ -406,6 +465,7 @@ namespace CuuCung.CampaignView
             var from = At(selectedCell);
             if (from == null) { selectedCell = cell; Refresh(); return; }
             Roster.Place(from.id, cell / 3, cell % 3);
+            dirty = true;
             selectedCell = -1;
             Refresh();
         }
@@ -421,6 +481,7 @@ namespace CuuCung.CampaignView
             if (cell < 0) { toast.Show("Sân đã kín ô."); return; }
             string msg = Roster.Place(id, cell / 3, cell % 3);
             if (msg != "Đã xếp đội hình.") toast.Show(msg);
+            else dirty = true;
             selectedCell = -1;
             Refresh();
         }
@@ -440,6 +501,7 @@ namespace CuuCung.CampaignView
         void Withdraw(string id)
         {
             Roster.Remove(id);
+            dirty = true;
             selectedCell = -1;
             Refresh();
         }
@@ -453,6 +515,7 @@ namespace CuuCung.CampaignView
         void AutoArrange()
         {
             toast.Show(Roster.AutoArrange());
+            dirty = true;
             selectedCell = -1;
             Refresh();
         }
@@ -460,6 +523,7 @@ namespace CuuCung.CampaignView
         void ClearAll()
         {
             Roster.ClearFormation();
+            dirty = true;
             selectedCell = -1;
             toast.Show("Đã xóa đội hình. Bấm Ra trận trên thẻ tướng hoặc Xếp nhanh để xếp lại.");
             Refresh();
@@ -468,12 +532,14 @@ namespace CuuCung.CampaignView
         void SavePreset()
         {
             toast.Show(Roster.SavePreset());
+            dirty = false;
             Refresh();
         }
 
         void SwitchPreset(int delta)
         {
             Roster.SwitchPreset(Roster.ActivePreset + delta);
+            dirty = false;
             selectedCell = -1;
             toast.Show(Roster.FormationCount == 0
                 ? $"Đội hình {Roster.ActivePreset + 1} còn trống. Bấm Xếp nhanh hoặc Ra trận để xếp."
@@ -504,10 +570,192 @@ namespace CuuCung.CampaignView
             }
         }
 
+        // ---------- Kéo thả ----------
+
+        Camera dragCam;
+
+        /// <summary>Bắt đầu kéo một tướng từ ô trên sân (cell >= 0) hoặc từ thẻ trong danh sách.</summary>
+        internal bool BeginDrag(int cell, string generalId, RectTransform source, PointerEventData e)
+        {
+            if (cell >= 0)
+            {
+                var g = At(cell);
+                if (g == null) return false;
+                generalId = g.id;
+            }
+            else if (Roster.Get(generalId) == null) return false;
+            if (string.IsNullOrEmpty(generalId)) return false;
+
+            dragId = generalId;
+            dragCam = e.pressEventCamera;
+            dragFromCell = cell >= 0 ? cell : -1;
+            if (dragFromCell < 0 && Roster.InFormation(generalId))
+            {
+                var slot = GameState.Save.formation.Find(f => f.generalId == generalId);
+                dragFromCell = slot.row * 3 + slot.col;
+            }
+            selectedCell = -1;
+
+            // Bóng mờ đi theo con trỏ: bản sao hình tướng trên sân, hoặc bản sao thẻ tướng
+            GameObject src = null;
+            float scale = 0.8f;
+            UnitView view = null;
+            if (cell >= 0 && viewsById.TryGetValue(generalId, out view)) src = view.root.gameObject;
+            else if (source != null) { var fr = source.Find("Frame"); src = fr != null ? fr.gameObject : source.gameObject; scale = 0.7f; }
+            if (src != null)
+            {
+                var copy = Instantiate(src, dragLayer, true);
+                ghost = (RectTransform)copy.transform;
+                ghost.localScale = Vector3.one * scale;
+                foreach (var gr in copy.GetComponentsInChildren<Graphic>(true)) gr.raycastTarget = false;
+                var cg = copy.GetComponent<CanvasGroup>();
+                if (cg == null) cg = copy.AddComponent<CanvasGroup>();
+                cg.alpha = 0.7f;
+                cg.blocksRaycasts = false;
+                if (view == null || src != view.root.gameObject) { ghost.anchorMin = ghost.anchorMax = ghost.pivot = new Vector2(0.5f, 0.5f); }
+                else ghost.pivot = new Vector2(0.5f, 0.15f);
+            }
+            if (dragFromCell >= 0 && viewsById.TryGetValue(generalId, out var onBoard))
+            {
+                dimmed = onBoard.root.gameObject.GetComponent<CanvasGroup>();
+                if (dimmed == null) dimmed = onBoard.root.gameObject.AddComponent<CanvasGroup>();
+                dimmed.alpha = 0.3f;
+            }
+            unitLayer.Find("Withdraw")?.gameObject.SetActive(false);
+            hoverCell = -2;
+            MoveDrag(e.position);
+            return true;
+        }
+
+        internal void MoveDrag(Vector2 screen)
+        {
+            if (dragId == null) return;
+            if (ghost != null && RectTransformUtility.ScreenPointToWorldPointInRectangle(root, screen, dragCam, out var world))
+                ghost.position = world;
+            int h = CellAt(screen);
+            if (h != hoverCell) { hoverCell = h; PaintCells(); }
+        }
+
+        int CellAt(Vector2 screen)
+        {
+            for (int i = 0; i < 9; i++)
+                if (RectTransformUtility.RectangleContainsScreenPoint(cells[i].rectTransform, screen, dragCam)) return i;
+            return -1;
+        }
+
+        internal void EndDrag(Vector2 screen)
+        {
+            if (dragId == null) return;
+            string id = dragId;
+            int from = dragFromCell, to = CellAt(screen);
+            Vector3 dropWorld = ghost != null ? ghost.position : Vector3.zero;
+            if (ghost != null) Destroy(ghost.gameObject);
+            ghost = null;
+            if (dimmed != null) dimmed.alpha = 1f;
+            dimmed = null;
+            dragId = null;
+            dragFromCell = -1;
+            hoverCell = -1;
+
+            string animateId = null;
+            if (to >= 0 && to != from)
+            {
+                bool inTeam = Roster.InFormation(id);
+                if (!inTeam && At(to) == null && Roster.FormationCount >= Formation.MaxSquads)
+                    toast.Show($"Tối đa {Formation.MaxSquads} tướng. Thả vào ô đã có tướng để thay, hoặc rút bớt một tướng.");
+                else
+                {
+                    var replaced = !inTeam ? At(to) : null;
+                    string msg = Roster.Place(id, to / 3, to % 3);
+                    if (msg == "Đã xếp đội hình.")
+                    {
+                        dirty = true;
+                        animateId = id;
+                        if (replaced != null) toast.Show($"{NameOf(replaced.id)} trở về danh sách, {NameOf(id)} ra trận.");
+                    }
+                    else toast.Show(msg);
+                }
+            }
+            else if (to < 0 && from >= 0)
+            {
+                // Kéo tướng ra khỏi sân (vào danh sách hoặc ra ngoài) = rút khỏi trận
+                Roster.Remove(id);
+                dirty = true;
+                toast.Show($"{NameOf(id)} đã rút khỏi trận.");
+            }
+            selectedCell = -1;
+            Refresh();
+            if (animateId != null && viewsById.TryGetValue(animateId, out var v) && dropWorld != Vector3.zero)
+                StartCoroutine(SlideIn(v.root, dropWorld));
+        }
+
+        static string NameOf(string id) => GameState.Config.General(id)?.displayName ?? id;
+
+        static IEnumerator SlideIn(RectTransform rt, Vector3 fromWorld)
+        {
+            Vector3 target = rt.position;
+            for (float t = 0; t < 0.18f && rt != null; t += Time.unscaledDeltaTime)
+            {
+                float k = 1f - Mathf.Pow(1f - t / 0.18f, 3f);
+                rt.position = Vector3.LerpUnclamped(fromWorld, target, k);
+                yield return null;
+            }
+            if (rt != null) rt.position = target;
+        }
         void Close()
         {
             onClosed?.Invoke();
             Destroy(gameObject);
         }
     }
-}
+
+    /// <summary>
+    /// Nhận kéo thả cho một ô trên sân hoặc một thẻ tướng (chuột và cảm ứng). Ở thẻ trong danh sách, kéo theo chiều dọc
+    /// được chuyển cho ScrollRect để cuộn danh sách như thường.
+    /// </summary>
+    public class FormationDrag : MonoBehaviour, IInitializePotentialDragHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
+    {
+        internal FormationScreen owner;
+        internal int cell = -1;
+        internal string generalId;
+        bool dragging, scrolling;
+        ScrollRect scroll;
+
+        public void OnInitializePotentialDrag(PointerEventData e)
+        {
+            scroll = cell < 0 ? GetComponentInParent<ScrollRect>() : null;
+            if (scroll != null) scroll.OnInitializePotentialDrag(e);
+        }
+
+        public void OnBeginDrag(PointerEventData e)
+        {
+            dragging = scrolling = false;
+            var move = e.position - e.pressPosition;
+            if (scroll != null && Mathf.Abs(move.y) > Mathf.Abs(move.x) * 1.2f)
+            {
+                scrolling = true;
+                scroll.OnBeginDrag(e);
+                return;
+            }
+            dragging = owner != null && owner.BeginDrag(cell, generalId, transform as RectTransform, e);
+        }
+
+        public void OnDrag(PointerEventData e)
+        {
+            if (scrolling) scroll.OnDrag(e);
+            else if (dragging) owner.MoveDrag(e.position);
+        }
+
+        public void OnEndDrag(PointerEventData e)
+        {
+            if (scrolling) scroll.OnEndDrag(e);
+            else if (dragging) owner.EndDrag(e.position);
+            dragging = scrolling = false;
+        }
+
+        void OnDisable()
+        {
+            if (dragging && owner != null) owner.EndDrag(new Vector2(-9999, -9999));
+            dragging = false;
+        }
+    }}
